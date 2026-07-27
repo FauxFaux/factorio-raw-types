@@ -3,12 +3,14 @@
   "version": "0.4.0",
   "type": "module",
   "exports": {
-    "./prototypes": "./dist/prototypes.js"
+    "./prototypes": "./dist/prototypes.js",
+    "./icons": "./dist/icons.js"
   },
   "scripts": {
     "prepare": "tsc",
     "generate": "node scripts/gen-prototypes.ts > src/prototypes.ts; npm run format",
     "generate-sprites": "node scripts/sprite-sheet.ts",
+    "import-sprites": "node scripts/sprite-sheet.ts ~/.factorio/script-output && avifenc -s 0 -q 50 --qalpha 20 ~/.factorio/script-output/icons.png data/icons.avif && cp ~/.factorio/script-output/icons.json data/icons.json",
     "lint": "eslint --cache '{src,test,scripts}/**/*.ts'",
     "format": "prettier --write . --log-level warn"
   },

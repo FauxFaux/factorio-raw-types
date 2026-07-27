@@ -6,8 +6,8 @@ ${APP}/bin/x64/factorio --dump-data
 ${APP}/bin/x64/factorio --dump-prototype-locale
 ${APP}/bin/x64/factorio --dump-icon-sprites
 (cd data && \
-wget -N https://lua-api.factorio.com/latest/prototype-api.json && \
-wget -N https://lua-api.factorio.com/latest/runtime-api.json)
+wget -N https://lua-api.factorio.com/stable/prototype-api.json && \
+wget -N https://lua-api.factorio.com/stable/runtime-api.json)
 ```
 
 ```

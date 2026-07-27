@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import type { RawData } from '../src/prototypes.js';
+import type { Icons, IconsKey } from '../src/icons.js';
 
 const CELL = 32;
 
@@ -28,14 +29,13 @@ async function main() {
   }
 
   type Path = string;
-  type Colon = ['craft' | 'recipe' | 'tech', string];
-  const wanted: Record<string, Colon[]> = {};
+  const wanted: Record<string, IconsKey[]> = {};
 
   const data = JSON.parse(
     await readFile(join(root, 'data-raw-dump.json'), 'utf8'),
   ) as unknown as RawData;
 
-  const addWanted = (path: Path, type: Colon) => {
+  const addWanted = (path: Path, type: IconsKey) => {
     if (!wanted[path]) wanted[path] = [];
     wanted[path].push(type);
   };
@@ -45,7 +45,7 @@ async function main() {
 
   for (const r of Object.values(data.recipe)) {
     const guess = `recipe/${r.name}`;
-    if (exists(guess)) addWanted(guess, ['recipe', r.name]);
+    if (exists(guess)) addWanted(guess, `recipe:${r.name}`);
     else console.log(`Missing recipe image: ${r.name}`);
   }
 
@@ -71,16 +71,19 @@ async function main() {
   ];
 
   for (const cat of categories) {
-    item: for (const r of Object.values(data[cat])) {
-      for (const sub of ['fluid', 'item', 'entity']) {
+    for (const r of Object.values(data[cat])) {
+      let foundAny = false;
+      for (const sub of ['fluid', 'item', 'entity'] as const) {
         // r.icon is the internal filename, not the exported one, maybe we should just be reading those anyway?
         const guess = `${sub}/${r.name}`;
         if (exists(guess)) {
-          addWanted(guess, ['craft', r.name]);
-          continue item;
+          addWanted(guess, `${sub}:${r.name}`);
+          foundAny = true;
         }
       }
-      console.log(`Missing craftable image: ${r.name}`);
+      if (!foundAny) {
+        console.log(`Missing craftable image: ${r.name}`);
+      }
     }
   }
 
@@ -137,12 +140,12 @@ async function main() {
     outputImage,
   );
 
-  const out: Record<string, [number, number]> = {};
+  const out: Icons = {};
 
   for (const [digest, paths] of Object.entries(pathHashes)) {
     for (const realPath of paths) {
-      for (const colon of wanted[realPath]!) {
-        out[`${colon[0]}:${colon[1]}`] = coordinates[digest]!;
+      for (const key of wanted[realPath]!) {
+        out[key] = coordinates[digest]!;
       }
     }
   }
