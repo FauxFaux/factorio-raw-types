@@ -13,16 +13,16 @@
     "format": "prettier --write . --log-level warn"
   },
   "devDependencies": {
+    "@eslint/js": "^10",
     "@sinclair/typebox": "^0.34",
     "@tsconfig/node24": "^24",
     "@types/node": "^24",
-    "@typescript-eslint/eslint-plugin": "^8",
-    "@typescript-eslint/parser": "^8",
     "change-case": "^5",
-    "eslint": "^9",
+    "eslint": "^10",
     "prettier": "~3.9",
     "sharp": "^0.35",
-    "typescript": "~6.0"
+    "typescript": "~6.0",
+    "typescript-eslint": "^8"
   },
   "files": [
     "./dist"
