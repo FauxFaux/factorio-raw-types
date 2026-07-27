@@ -15,14 +15,12 @@
     "@sinclair/typebox": "^0.34",
     "@tsconfig/node24": "^24",
     "@types/node": "^24",
-    "@types/spritesmith": "^3",
     "@typescript-eslint/eslint-plugin": "^8",
     "@typescript-eslint/parser": "^8",
     "change-case": "^5",
     "eslint": "^9",
     "prettier": "~3.8",
-    "sharp": "^0.34",
-    "spritesmith": "^3",
+    "sharp": "^0.35",
     "typescript": "~6.0"
   },
   "files": [
