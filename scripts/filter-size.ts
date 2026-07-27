@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { format } from 'node:util';
 import type { RawData } from '../src/prototypes.js';
-import { entriesOf, shuffled } from '../src/lib/ts.js';
+import { entriesOf, shuffled } from '../src/lib/ts.ts';
 
 const sizeKeys = <K extends string>(raw: Record<K, unknown>) =>
   entriesOf(raw)
