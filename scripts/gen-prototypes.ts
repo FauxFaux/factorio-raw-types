@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-import { Type } from '@sinclair/typebox';
+import { Type } from 'typebox';
 import * as util from 'node:util';
-import { Value } from '@sinclair/typebox/value';
+import { Value } from 'typebox/value';
 
 const hacks: Record<string, string> = {
   BlueprintBookPrototype: "'inventory_size'",
@@ -263,7 +263,7 @@ function tsType(
 
   const Literal = Type.Object({
     complex_type: Type.Literal('literal'),
-    value: Type.Unknown([Type.String(), Type.Boolean()]),
+    value: Type.Union([Type.Number(), Type.String(), Type.Boolean()]),
   });
 
   if (Value.Check(Literal, type)) {

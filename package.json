@@ -14,13 +14,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^10",
-    "@sinclair/typebox": "^0.34",
     "@tsconfig/node24": "^24",
     "@types/node": "^24",
     "change-case": "^5",
     "eslint": "^10",
     "prettier": "~3.9",
     "sharp": "^0.35",
+    "typebox": "^1",
     "typescript": "~6.0",
     "typescript-eslint": "^8"
   },
