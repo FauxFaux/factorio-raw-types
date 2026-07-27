@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'fs';
 import { writeFileSync } from 'node:fs';
-import { type RawData } from '../src/lib/g-protos.js';
+import type { RawData } from '../src/prototypes.js';
 
 type DeepPartial<T> = T extends object
   ? {

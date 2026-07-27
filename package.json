@@ -7,14 +7,13 @@
   },
   "scripts": {
     "prepare": "tsc",
-    "generate": "tsx scripts/gen-prototypes.ts  > src/prototypes.ts; npm run format",
-    "lint": "eslint --cache '{src,test,scripts}/**/*.{ts,tsx}'",
+    "generate": "node scripts/gen-prototypes.ts > src/prototypes.ts; npm run format",
+    "lint": "eslint --cache '{src,test,scripts}/**/*.ts'",
     "format": "prettier --write . --log-level warn"
   },
-  "dependencies": {},
   "devDependencies": {
-    "@tsconfig/node24": "^24",
     "@sinclair/typebox": "^0.34",
+    "@tsconfig/node24": "^24",
     "@types/node": "^24",
     "@types/spritesmith": "^3",
     "@typescript-eslint/eslint-plugin": "^8",
@@ -24,7 +23,6 @@
     "prettier": "~3.8",
     "sharp": "^0.34",
     "spritesmith": "^3",
-    "tsx": "^4",
     "typescript": "~6.0"
   },
   "files": [

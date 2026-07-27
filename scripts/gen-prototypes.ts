@@ -108,7 +108,11 @@ function toAlias(ty: Type, typeDict: Record<string, Type>) {
 }
 
 async function main() {
-  const { default: doc } = await import('../data/prototype-api.json');
+  const { default: doc } = await import('../data/prototype-api.json', {
+    with: {
+      type: 'json',
+    },
+  });
 
   const prototypes: Prototype[] = doc.prototypes;
   const types: Type[] = doc.types;

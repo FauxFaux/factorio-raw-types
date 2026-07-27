@@ -1,11 +1,11 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env node
 
 import spritesmith from 'spritesmith';
 import { existsSync, writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
-import { RawData } from '../src/prototypes.js';
+import type { RawData } from '../src/prototypes.js';
 
 async function main() {
   const root = 'raw-script-output';

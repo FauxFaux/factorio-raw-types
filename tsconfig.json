@@ -18,6 +18,8 @@
     "noImplicitOverride": true,
     "forceConsistentCasingInFileNames": true,
 
+    "types": ["node"],
+
     "isolatedModules": true
   },
   "include": ["src/**/*.ts"]
