@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 import { Type } from '@sinclair/typebox';
 import * as util from 'node:util';
 import { Value } from '@sinclair/typebox/value';

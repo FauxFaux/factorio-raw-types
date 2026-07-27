@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env node
 
 import { readFileSync } from 'fs';
 import { writeFileSync } from 'node:fs';
