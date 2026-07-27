@@ -819,8 +819,7 @@ export interface DecorativePrototype extends Prototype {
   render_layer?: RenderLayer;
   stateless_visualisation?: StatelessVisualisation | StatelessVisualisation[];
   stateless_visualisation_variations?: (
-    | StatelessVisualisation
-    | StatelessVisualisation[]
+    StatelessVisualisation | StatelessVisualisation[]
   )[];
   target_count?: uint16;
   tile_layer?: int16;
@@ -1463,11 +1462,7 @@ export interface InfinityContainerPrototype extends Omit<
   gui_mode?: 'all' | 'none' | 'admins';
   inventory_size: ItemStackIndex;
   logistic_mode?:
-    | 'active-provider'
-    | 'passive-provider'
-    | 'requester'
-    | 'storage'
-    | 'buffer';
+    'active-provider' | 'passive-provider' | 'requester' | 'storage' | 'buffer';
   preserve_contents_when_created?: boolean;
   render_not_in_network_icon?: boolean;
 }
@@ -1774,11 +1769,7 @@ export interface LogisticContainerPrototype extends Omit<
   animation_sound?: Sound;
   landing_location_offset?: Vector;
   logistic_mode:
-    | 'active-provider'
-    | 'passive-provider'
-    | 'requester'
-    | 'storage'
-    | 'buffer';
+    'active-provider' | 'passive-provider' | 'requester' | 'storage' | 'buffer';
   max_logistic_slots?: uint16;
   opened_duration?: uint8;
   render_not_in_network_icon?: boolean;
@@ -2676,8 +2667,7 @@ export interface SimpleEntityPrototype extends EntityWithHealthPrototype {
   render_layer?: RenderLayer;
   secondary_draw_order?: int8;
   stateless_visualisation_variations?: (
-    | StatelessVisualisation
-    | StatelessVisualisation[]
+    StatelessVisualisation | StatelessVisualisation[]
   )[];
 }
 export interface SimpleEntityWithForcePrototype extends SimpleEntityWithOwnerPrototype {
@@ -2695,8 +2685,7 @@ export interface SimpleEntityWithOwnerPrototype extends EntityWithOwnerPrototype
   render_layer?: RenderLayer;
   secondary_draw_order?: int8;
   stateless_visualisation_variations?: (
-    | StatelessVisualisation
-    | StatelessVisualisation[]
+    StatelessVisualisation | StatelessVisualisation[]
   )[];
 }
 export interface SmokePrototype extends EntityPrototype {
@@ -3206,8 +3195,7 @@ export interface TreePrototype extends EntityWithHealthPrototype {
   healing_per_tick?: float;
   pictures?: SpriteVariations;
   stateless_visualisation_variations?: (
-    | StatelessVisualisation
-    | StatelessVisualisation[]
+    StatelessVisualisation | StatelessVisualisation[]
   )[];
   variation_weights?: float[];
   variations?: TreeVariation[];
@@ -4372,10 +4360,7 @@ export type AlternativeBuildTipTrigger = CountBasedTipTrigger & {
   type: 'alternative-build';
 };
 export type AmbientSoundType =
-  | 'menu-track'
-  | 'main-track'
-  | 'hero-track'
-  | 'interlude';
+  'menu-track' | 'main-track' | 'hero-track' | 'interlude';
 export type AmmoCategoryID = string;
 export type AmmoDamageModifier = BaseModifier & {
   ammo_category: AmmoCategoryID;
@@ -4816,9 +4801,7 @@ export type AsteroidVariation = {
   shadow_shift?: Vector;
 };
 export type AttackParameters =
-  | ProjectileAttackParameters
-  | BeamAttackParameters
-  | StreamAttackParameters;
+  ProjectileAttackParameters | BeamAttackParameters | StreamAttackParameters;
 export type AttackReactionItem = {
   action?: Trigger;
   damage_type?: DamageTypeID;
@@ -4830,12 +4813,7 @@ export type Attenuation = {
   tuning_parameter?: float;
 };
 export type AttenuationType =
-  | 'none'
-  | 'linear'
-  | 'logarithmic'
-  | 'exponential'
-  | 'cosine'
-  | 'S-curve';
+  'none' | 'linear' | 'logarithmic' | 'exponential' | 'cosine' | 'S-curve';
 export type AutoplaceControlID = string;
 export type AutoplaceSettings = {
   settings?: Record<EntityID | TileID | DecorativeID, FrequencySizeRichness>;
@@ -5512,15 +5490,7 @@ export type ColumnWidthItem = {
   width?: int32;
 };
 export type ComparatorString =
-  | '='
-  | '>'
-  | '<'
-  | '≥'
-  | '>='
-  | '≤'
-  | '<='
-  | '≠'
-  | '!=';
+  '=' | '>' | '<' | '≥' | '>=' | '≤' | '<=' | '≠' | '!=';
 export type ConnectableEntityGraphics = {
   corner_left_down: SpriteVariations;
   corner_left_up: SpriteVariations;
@@ -5541,8 +5511,7 @@ export type ConnectableEntityGraphics = {
 };
 export type ConsumingType = 'none' | 'game-only';
 export type ControlPoint =
-  | { control: float; volume_percentage: float }
-  | [float, float];
+  { control: float; volume_percentage: float } | [float, float];
 export type CountBasedTipTrigger = { count?: uint32 };
 export type CoverGraphicEffectData = {
   distance_traveled_strength?: Vector;
@@ -5620,8 +5589,7 @@ export type CraftingMachineGraphicsSet = WorkingVisualisations & {
   animation_progress?: float;
   circuit_connector_layer?: RenderLayer | CircuitConnectorLayer;
   circuit_connector_secondary_draw_order?:
-    | int8
-    | CircuitConnectorSecondaryDrawOrder;
+    int8 | CircuitConnectorSecondaryDrawOrder;
   frozen_patch?: Sprite4Way;
   reset_animation_when_frozen?: boolean;
   water_reflection?: WaterReflectionDefinition;
@@ -5656,8 +5624,7 @@ export type CranePartDyingEffect = {
   explosion_linear_distance_step?: float;
   particle_effect_linear_distance_step?: float;
   particle_effects?:
-    | CreateParticleTriggerEffectItem
-    | CreateParticleTriggerEffectItem[];
+    CreateParticleTriggerEffectItem | CreateParticleTriggerEffectItem[];
 };
 export type CraterPlacementDefinition = {
   minimum_segments_to_place?: uint32;
@@ -6193,8 +6160,7 @@ export type EquipmentShape = {
   width: uint32;
 };
 export type ExplosionDefinition =
-  | EntityID
-  | { name: EntityID; offset?: Vector };
+  EntityID | { name: EntityID; offset?: Vector };
 export type Fade = Attenuation &
   ({ from?: ControlPoint; to?: ControlPoint } | AttenuationType);
 export type Fades = { fade_in?: Fade; fade_out?: Fade };
@@ -6328,13 +6294,7 @@ export type FootstepTriggerEffectItem = CreateParticleTriggerEffectItem & {
 };
 export type FootstepTriggerEffectList = FootstepTriggerEffectItem[];
 export type ForceCondition =
-  | 'all'
-  | 'enemy'
-  | 'ally'
-  | 'friend'
-  | 'not-friend'
-  | 'same'
-  | 'not-same';
+  'all' | 'enemy' | 'ally' | 'friend' | 'not-friend' | 'same' | 'not-same';
 export type FrameStyleSpecification = BaseStyleSpecification & {
   background_graphical_set?: ElementImageSet;
   border?: BorderImageSet;
@@ -6579,9 +6539,7 @@ export type IconData = {
 };
 export type IconDrawSpecification = {
   render_layer?:
-    | 'entity-info-icon'
-    | 'entity-info-icon-above'
-    | 'air-entity-info-icon';
+    'entity-info-icon' | 'entity-info-icon-above' | 'air-entity-info-icon';
   scale?: float;
   scale_for_many?: float;
   shift?: Vector;
@@ -6602,8 +6560,7 @@ export type ImageStyleSpecification = BaseStyleSpecification & {
   type: 'image_style';
 };
 export type IngredientPrototype =
-  | ItemIngredientPrototype
-  | FluidIngredientPrototype;
+  ItemIngredientPrototype | FluidIngredientPrototype;
 export type InsertItemTriggerEffectItem = TriggerEffectItem & {
   count?: ItemCountType;
   item: ItemID;
@@ -6639,8 +6596,7 @@ export type ItemGroupID = string;
 export type ItemHealthColorData = { color: Color; threshold: float };
 export type ItemID = string;
 export type ItemIDFilter =
-  | { comparator?: ComparatorString; name: ItemID; quality?: QualityID }
-  | ItemID;
+  { comparator?: ComparatorString; name: ItemID; quality?: QualityID } | ItemID;
 export type ItemIngredientPrototype = {
   amount: uint16;
   ignored_by_stats?: uint16;
@@ -7215,8 +7171,7 @@ export type MiningDrillGraphicsSet = WorkingVisualisations & {
   animation_progress?: float;
   circuit_connector_layer?: RenderLayer | CircuitConnectorLayer;
   circuit_connector_secondary_draw_order?:
-    | int8
-    | CircuitConnectorSecondaryDrawOrder;
+    int8 | CircuitConnectorSecondaryDrawOrder;
   drilling_vertical_movement_duration?: uint16;
   frozen_patch?: Sprite4Way;
   reset_animation_when_frozen?: boolean;
@@ -7232,10 +7187,7 @@ export type MiningWithFluidModifier = BoolModifier & {
   use_icon_overlay_constant?: boolean;
 };
 export type Mirroring =
-  | 'horizontal'
-  | 'vertical'
-  | 'diagonal-pos'
-  | 'diagonal-neg';
+  'horizontal' | 'vertical' | 'diagonal-pos' | 'diagonal-neg';
 export type ModSetting = { value: int32 | double | boolean | string | Color };
 export type Modifier =
   | InserterStackSizeBonusModifier
@@ -7289,11 +7241,7 @@ export type Modifier =
 export type Mods = Record<string, string>;
 export type ModuleCategoryID = string;
 export type ModuleTint =
-  | 'primary'
-  | 'secondary'
-  | 'tertiary'
-  | 'quaternary'
-  | 'none';
+  'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'none';
 export type ModuleTransferTipTrigger = CountBasedTipTrigger & {
   module: ItemID;
   type: 'module-transfer';
@@ -7570,9 +7518,7 @@ export type PlayerColorData = {
   player_color: Color;
 };
 export type PlayerInputMethodFilter =
-  | 'all'
-  | 'keyboard_and_mouse'
-  | 'game_controller';
+  'all' | 'keyboard_and_mouse' | 'game_controller';
 export type PlumeEffect = StatelessVisualisation & {
   age_discrimination?: int8;
 };
@@ -7671,15 +7617,9 @@ export type ProcessionAudioEvent = {
   usage?: ProcessionAudioUsage;
 };
 export type ProcessionAudioEventType =
-  | 'play-sound'
-  | 'start-looped-sound'
-  | 'stop-looped-sound';
+  'play-sound' | 'start-looped-sound' | 'stop-looped-sound';
 export type ProcessionAudioType =
-  | 'none'
-  | 'sound'
-  | 'looped-sound'
-  | 'pod-catalogue'
-  | 'location-catalogue';
+  'none' | 'sound' | 'looped-sound' | 'pod-catalogue' | 'location-catalogue';
 export type ProcessionAudioUsage = 'both' | 'passenger' | 'outside';
 export type ProcessionGraphic = {
   animation?: Animation;
@@ -8511,8 +8451,7 @@ export type SpaceTileEffectParameters = {
 };
 export type SpacingItem = { index: uint32; spacing: int32 };
 export type SpawnPoint =
-  | { evolution_factor: double; spawn_weight: double }
-  | [double, double];
+  { evolution_factor: double; spawn_weight: double } | [double, double];
 export type SpeechBubbleStyleSpecification = BaseStyleSpecification & {
   arrow_graphical_set?: ElementImageSet;
   arrow_indent?: double;
@@ -8734,13 +8673,7 @@ export type SpriteUsageHint =
   | 'remnant'
   | 'decorative';
 export type SpriteUsageSurfaceHint =
-  | 'any'
-  | 'nauvis'
-  | 'vulcanus'
-  | 'gleba'
-  | 'fulgora'
-  | 'aquilo'
-  | 'space';
+  'any' | 'nauvis' | 'vulcanus' | 'gleba' | 'fulgora' | 'aquilo' | 'space';
 export type SpriteVariations = { sheet: SpriteSheet } | SpriteSheet | Sprite[];
 export type StackTransferTipTrigger = CountBasedTipTrigger & {
   transfer?: 'stack' | 'inventory' | 'whole-inventory';
@@ -9493,10 +9426,7 @@ export type TreeVariation = {
 export type Trigger =
   | (DirectTriggerItem | AreaTriggerItem | LineTriggerItem | ClusterTriggerItem)
   | (
-      | DirectTriggerItem
-      | AreaTriggerItem
-      | LineTriggerItem
-      | ClusterTriggerItem
+      DirectTriggerItem | AreaTriggerItem | LineTriggerItem | ClusterTriggerItem
     )[];
 export type TriggerDelivery =
   | InstantTriggerDelivery
@@ -9691,8 +9621,7 @@ export type UnitGroupSettings = {
   tick_tolerance_when_member_arrives: uint32;
 };
 export type UnitSpawnDefinition =
-  | { spawn_points: SpawnPoint[]; unit: EntityID }
-  | [EntityID, SpawnPoint[]];
+  { spawn_points: SpawnPoint[]; unit: EntityID } | [EntityID, SpawnPoint[]];
 export type UnlockQualityModifier = BaseModifier & {
   quality: QualityID;
   type: 'unlock-quality';
@@ -9729,10 +9658,7 @@ export type UseRailPlannerTipTrigger = CountBasedTipTrigger & {
 };
 export type ValveMode = 'one-way' | 'overflow' | 'top-up';
 export type VariableAmbientSoundCompositionMode =
-  | 'randomized'
-  | 'semi-randomized'
-  | 'shuffled'
-  | 'layer-controlled';
+  'randomized' | 'semi-randomized' | 'shuffled' | 'layer-controlled';
 export type VariableAmbientSoundLayer = {
   composition_mode: VariableAmbientSoundCompositionMode;
   control_layer?: string;
@@ -9768,8 +9694,7 @@ export type VariableAmbientSoundNextStateItem = {
   state: string;
 };
 export type VariableAmbientSoundNextStateTrigger =
-  | 'layers-finished'
-  | 'duration';
+  'layers-finished' | 'duration';
 export type VariableAmbientSoundState = {
   end_pause?: RandomRange;
   layers_properties?: VariableAmbientSoundLayerStateProperties[];
@@ -9784,10 +9709,7 @@ export type VariableAmbientSoundState = {
   type?: VariableAmbientSoundStateType;
 };
 export type VariableAmbientSoundStateType =
-  | 'regular'
-  | 'intermezzo'
-  | 'final'
-  | 'stop';
+  'regular' | 'intermezzo' | 'final' | 'stop';
 export type VariableAmbientSoundVariableSound = {
   alignment_samples?: uint32;
   intermezzo?: Sound;
@@ -9798,8 +9720,7 @@ export type VariableAmbientSoundVariableSound = {
 export type Vector = { x: double; y: double } | [double, double];
 export type Vector3D = { x: float; y: float; z: float } | [float, float, float];
 export type Vector4f =
-  | { w: float; x: float; y: float; z: float }
-  | [float, float, float, float];
+  { w: float; x: float; y: float; z: float } | [float, float, float, float];
 export type VectorRotation = { frames: Vector[]; render_layer?: RenderLayer };
 export type VehicleLogisticsModifier = BoolModifier & {
   type: 'vehicle-logistics';
@@ -9898,11 +9819,7 @@ export type WorkingVisualisation = {
   animated_shift?: boolean;
   animation?: Animation;
   apply_recipe_tint?:
-    | 'primary'
-    | 'secondary'
-    | 'tertiary'
-    | 'quaternary'
-    | 'none';
+    'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'none';
   apply_tint?:
     | 'resource-color'
     | 'input-fluid-base-color'
