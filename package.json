@@ -8,6 +8,7 @@
   "scripts": {
     "prepare": "tsc",
     "generate": "node scripts/gen-prototypes.ts > src/prototypes.ts; npm run format",
+    "generate-sprites": "node scripts/sprite-sheet.ts",
     "lint": "eslint --cache '{src,test,scripts}/**/*.ts'",
     "format": "prettier --write . --log-level warn"
   },

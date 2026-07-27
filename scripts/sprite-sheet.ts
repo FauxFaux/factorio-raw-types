@@ -1,31 +1,47 @@
 #!/usr/bin/env node
 
-import { existsSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { existsSync, statSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import type { RawData } from '../src/prototypes.js';
 
 const CELL = 32;
 
+const isDir = (path: string) =>
+  statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false;
+
 async function main() {
-  const root = 'raw-script-output';
+  const arg = process.argv[2];
+  if (!arg) {
+    console.error(
+      `usage: ${process.argv[1]} SCRIPT_OUTPUT_DIR (e.g. ~/.factorio/script-output)`,
+    );
+    process.exit(2);
+  }
+
+  const root = resolve(arg);
+  if (!isDir(root)) {
+    console.error(`Not a directory: ${root}`);
+    process.exit(2);
+  }
+
   type Path = string;
   type Colon = ['craft' | 'recipe' | 'tech', string];
   const wanted: Record<string, Colon[]> = {};
 
-  const data = (await import('../sample-data/data.json', {
-    with: {
-      type: 'json',
-    },
-  })) as unknown as RawData;
+  const data = JSON.parse(
+    await readFile(join(root, 'data-raw-dump.json'), 'utf8'),
+  ) as unknown as RawData;
 
   const addWanted = (path: Path, type: Colon) => {
     if (!wanted[path]) wanted[path] = [];
     wanted[path].push(type);
   };
 
-  const exists = (name: string) => existsSync(`${root}/${name}.png`);
+  const iconPath = (name: string) => join(root, `${name}.png`);
+  const exists = (name: string) => existsSync(iconPath(name));
 
   for (const r of Object.values(data.recipe)) {
     const guess = `recipe/${r.name}`;
@@ -71,7 +87,7 @@ async function main() {
   const pathHashes: Record<string, string[]> = {};
   const tiles: { digest: string; data: Uint8Array }[] = [];
   for (const path of Object.keys(wanted)) {
-    const buffer = await sharp(`${root}/${path}.png`)
+    const buffer = await sharp(iconPath(path))
       .resize(CELL, CELL, {
         fit: 'contain',
         background: { r: 0, g: 0, b: 0, alpha: 0 },
@@ -116,8 +132,9 @@ async function main() {
     }
   }
 
+  const outputImage = join(root, 'icons.png');
   await sharp(sheet, { raw: { width, height, channels: 4 } }).toFile(
-    'data/icons.webp',
+    outputImage,
   );
 
   const out: Record<string, [number, number]> = {};
@@ -130,7 +147,9 @@ async function main() {
     }
   }
 
-  await writeFile('data/icons.json', JSON.stringify(out));
+  await writeFile(join(root, 'icons.json'), JSON.stringify(out));
+
+  console.log('wrote', outputImage, 'and .json');
 }
 
 await main();
