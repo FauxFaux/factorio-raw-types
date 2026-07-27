@@ -16,18 +16,30 @@ function main() {
   ) as DeepPartial<RawData>;
 
   for (const k of [
-    'tile',
-    'noise-expression',
-    'optimized-particle',
-    'optimized-decorative',
-    'tree',
+    'ambient-sound',
+    'cliff',
+    'corpse',
+    'elevated-curved-rail-a',
+    'elevated-curved-rail-b',
     'explosion',
     'gui-style',
-    'corpse',
     'lamp',
-    'tips-and-tricks-item',
+    'noise-expression',
+    'optimized-decorative',
+    'optimized-particle',
+    'plant',
+    'rail-chain-signal',
+    'segment',
+    'segmented-unit',
     'simple-entity',
+    'smoke-with-trigger',
     'spider-leg',
+    'spider-unit',
+    'tile',
+    'tips-and-tricks-item',
+    'tree',
+    'utility-constants',
+    'utility-sprites',
   ] satisfies (keyof RawData)[]) {
     delete obj[k];
   }
