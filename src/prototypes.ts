@@ -24,6 +24,8 @@ export interface ActiveDefenseEquipmentPrototype extends EquipmentPrototype {
 export type ActiveTriggerPrototype = Prototype;
 export interface AgriculturalTowerPrototype extends EntityWithOwnerPrototype {
   accepted_seeds?: ItemID[];
+  allowed_effects?: EffectTypeLimitation;
+  allowed_module_categories?: ModuleCategoryID[];
   arm_extending_sound?: InterruptibleSound;
   arm_extending_sound_source?: string;
   central_orienting_sound?: InterruptibleSound;
@@ -34,6 +36,7 @@ export interface AgriculturalTowerPrototype extends EntityWithOwnerPrototype {
   crane_energy_usage: Energy;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
+  effect_receiver?: EffectReceiver;
   energy_source: EnergySource;
   energy_usage: Energy;
   graphics_set?: CraftingMachineGraphicsSet;
@@ -46,9 +49,11 @@ export interface AgriculturalTowerPrototype extends EntityWithOwnerPrototype {
   harvesting_procedure_points?: Vector3D[];
   harvesting_sound?: Sound;
   input_inventory_size: ItemStackIndex;
+  module_slots?: ItemStackIndex;
   output_inventory_size?: ItemStackIndex;
   planting_procedure_points?: Vector3D[];
   planting_sound?: Sound;
+  quality_affects_module_slots?: boolean;
   radius: double;
   radius_visualisation_picture?: Sprite;
   random_growth_offset?: double;
@@ -63,9 +68,14 @@ export interface AirbornePollutantPrototype extends Prototype {
   localised_name_with_amount?: string;
 }
 export interface AmbientSound {
+  exclude_planets?: SpaceLocationID[];
+  exclude_surface_names?: string[];
   name: string;
-  planet?: SpaceLocationID;
+  planets?: SpaceLocationID[];
+  play_on_all_surfaces?: boolean;
   sound?: Sound;
+  surface_names?: string[];
+  title?: string;
   track_type: AmbientSoundType;
   type: 'ambient-sound';
   variable_sound?: VariableAmbientSoundVariableSound;
@@ -273,7 +283,6 @@ export interface AssemblingMachinePrototype extends CraftingMachinePrototype {
   disabled_when_recipe_not_researched?: boolean;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
-  enable_logistic_control_behavior?: boolean;
   fixed_quality?: QualityID;
   fixed_recipe?: RecipeID;
   fluid_boxes_off_when_no_fluid_recipe?: boolean;
@@ -334,9 +343,9 @@ export interface AsteroidCollectorPrototype extends EntityWithOwnerPrototype {
   unpowered_arm_speed_scale?: float;
 }
 export interface AsteroidPrototype extends EntityWithOwnerPrototype {
+  damage_per_hp?: float;
   emissions_per_second?: Record<AirbornePollutantID, double>;
   graphics_set?: AsteroidGraphicsSet;
-  mass?: double;
 }
 export interface AutoplaceControl extends Prototype {
   can_be_disabled?: boolean;
@@ -392,17 +401,30 @@ export interface BlueprintItemPrototype extends Omit<
 > {
   alt_select: SelectionModeData;
   always_include_tiles?: boolean;
+  build_preview_tints?: BuildPreviewTints;
+  draw_collision_indicators?: boolean;
   draw_label_for_cursor_render?: boolean;
   select: SelectionModeData;
   stack_size: 1;
 }
 export interface BoilerPrototype extends EntityWithOwnerPrototype {
   burning_cooldown: uint16;
+  circuit_connector?: [
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+  ];
+  circuit_wire_max_distance?: double;
+  draw_circuit_wires?: boolean;
+  draw_copper_wires?: boolean;
   energy_consumption: Energy;
   energy_source: EnergySource;
   fire_flicker_enabled?: boolean;
   fire_glow_flicker_enabled?: boolean;
   fluid_box: FluidBox;
+  maximum_input_temperature?: float;
+  minimum_input_temperature?: float;
   mode?: 'heat-fluid-inside' | 'output-to-separate-pipe';
   output_fluid_box: FluidBox;
   pictures?: BoilerPictureSet;
@@ -447,10 +469,12 @@ export interface CarPrototype extends VehiclePrototype {
   auto_sort_inventory?: boolean;
   consumption: Energy;
   darkness_to_render_light_animation?: float;
+  driving_sound_volume_modifier?: float;
   effectivity: double;
   energy_source: BurnerEnergySource | VoidEnergySource;
   guns?: ItemID[];
   has_belt_immunity?: boolean;
+  immune_to_all_impacts?: boolean;
   immune_to_cliff_impacts?: boolean;
   immune_to_rock_impacts?: boolean;
   immune_to_tree_impacts?: boolean;
@@ -469,26 +493,28 @@ export interface CarPrototype extends VehiclePrototype {
   turret_rotation_speed?: float;
 }
 export interface CargoBayPrototype extends EntityWithOwnerPrototype {
+  allow_unloading?: boolean;
   build_grid_size?: 2;
   graphics_set?: CargoBayConnectableGraphicsSet;
+  has_direction?: boolean;
   hatch_definitions?: CargoHatchDefinition[];
   inventory_size_bonus: ItemStackIndex;
   platform_graphics_set?: CargoBayConnectableGraphicsSet;
+  use_unloading_distance_limit?: boolean;
 }
 export interface CargoLandingPadPrototype extends EntityWithOwnerPrototype {
   cargo_station_parameters: CargoStationParameters;
   circuit_connector?: CircuitConnectorDefinition;
   circuit_wire_max_distance?: double;
+  default_empty_slots_signal?: SignalIDConnector;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
   graphics_set?: CargoBayConnectableGraphicsSet;
   inventory_size: ItemStackIndex;
   radar_range?: uint32;
   radar_visualisation_color?: Color;
-  robot_animation?: Animation;
-  robot_animation_sound?: Sound;
-  robot_landing_location_offset?: Vector;
-  robot_opened_duration?: uint8;
+  radius_visualisation_picture?: Sprite;
+  robot_door?: RobotDoorSpecification;
   trash_inventory_size?: ItemStackIndex;
 }
 export interface CargoPodPrototype extends EntityWithOwnerPrototype {
@@ -590,7 +616,10 @@ export interface CombatRobotPrototype extends FlyingRobotPrototype {
   idle?: RotatedAnimation;
   in_motion?: RotatedAnimation;
   light?: LightDefinition;
+  max_separation_force?: double;
   range_from_player?: double;
+  separation_force_factor?: double;
+  separation_range?: double;
   shadow_idle?: RotatedAnimation;
   shadow_in_motion?: RotatedAnimation;
   time_to_live: uint32;
@@ -661,9 +690,11 @@ export interface ConstructionRobotPrototype extends RobotWithLogisticInterfacePr
   working_light?: LightDefinition;
 }
 export interface ContainerPrototype extends EntityWithOwnerPrototype {
-  circuit_connector?: CircuitConnectorDefinition;
+  circuit_connector?: CircuitConnectorDefinition[];
   circuit_wire_max_distance?: double;
+  default_empty_slots_signal?: SignalIDConnector;
   default_status?: EntityStatus;
+  direction_count?: uint8;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
   inventory_properties?: InventoryWithCustomStackSizeSpecification;
@@ -675,7 +706,7 @@ export interface ContainerPrototype extends EntityWithOwnerPrototype {
     | 'with_custom_stack_size'
     | 'with_weight_limit';
   inventory_weight_limit?: Weight;
-  picture?: Sprite;
+  picture?: Sprite4Way;
   quality_affects_inventory_size?: boolean;
 }
 export interface CopyPasteToolPrototype extends SelectionToolPrototype {
@@ -724,6 +755,7 @@ export interface CorpsePrototype extends EntityPrototype {
 export interface CraftingMachinePrototype extends EntityWithOwnerPrototype {
   allowed_effects?: EffectTypeLimitation;
   allowed_module_categories?: ModuleCategoryID[];
+  animation_random_start_frame?: boolean;
   crafting_categories: RecipeCategoryID[];
   crafting_speed: double;
   crafting_speed_quality_multiplier?: Record<QualityID, double>;
@@ -734,7 +766,6 @@ export interface CraftingMachinePrototype extends EntityWithOwnerPrototype {
   energy_usage_quality_multiplier?: Record<QualityID, double>;
   fast_transfer_modules_into_module_slots_only?: boolean;
   fluid_boxes?: FluidBox[];
-  forced_symmetry?: Mirroring;
   graphics_set?: CraftingMachineGraphicsSet;
   graphics_set_flipped?: CraftingMachineGraphicsSet;
   ignore_output_full?: boolean;
@@ -749,6 +780,7 @@ export interface CraftingMachinePrototype extends EntityWithOwnerPrototype {
   show_recipe_icon?: boolean;
   show_recipe_icon_on_map?: boolean;
   trash_inventory_size?: ItemStackIndex;
+  use_mirroring?: boolean;
   vector_to_place_result?: Vector;
 }
 export interface CreatePlatformAchievementPrototype extends AchievementPrototype {
@@ -801,10 +833,8 @@ export interface DeconstructionItemPrototype extends Omit<
 > {
   alt_select: SelectionModeData;
   always_include_tiles?: boolean;
-  entity_filter_count?: ItemStackIndex;
   select: SelectionModeData;
   stack_size: 1;
-  tile_filter_count?: ItemStackIndex;
 }
 export interface DecorativePrototype extends Prototype {
   autoplace?: AutoplaceSpecification;
@@ -866,6 +896,8 @@ export interface DisplayPanelPrototype extends EntityWithOwnerPrototype {
   circuit_wire_max_distance?: double;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
+  max_records_count?: uint32;
+  max_text_length?: uint32;
   max_text_width?: uint32;
   sprites?: Sprite4Way;
   text_color?: Color;
@@ -921,6 +953,14 @@ export interface EditorControllerPrototype {
   show_status_icons: boolean;
   type: 'editor-controller';
 }
+export interface ElectricEnergyInterfaceEquipmentPrototype extends EquipmentPrototype {
+  energy_production?: Energy;
+  energy_usage?: Energy;
+  gui_mode?: 'all' | 'none' | 'admins';
+  show_power_production_in_tooltip?: boolean;
+  show_power_usage_in_tooltip?: boolean;
+  show_stored_energy_in_tooltip?: boolean;
+}
 export interface ElectricEnergyInterfacePrototype extends EntityWithOwnerPrototype {
   allow_copy_paste?: boolean;
   animation?: Animation;
@@ -955,18 +995,22 @@ export interface ElectricTurretPrototype extends TurretPrototype {
 export interface ElevatedCurvedRailAPrototype extends CurvedRailAPrototype {
   name: string;
   selection_priority?: uint8;
+  tall?: boolean;
 }
 export interface ElevatedCurvedRailBPrototype extends CurvedRailBPrototype {
   name: string;
   selection_priority?: uint8;
+  tall?: boolean;
 }
 export interface ElevatedHalfDiagonalRailPrototype extends HalfDiagonalRailPrototype {
   name: string;
   selection_priority?: uint8;
+  tall?: boolean;
 }
 export interface ElevatedStraightRailPrototype extends StraightRailPrototype {
   name: string;
   selection_priority?: uint8;
+  tall?: boolean;
 }
 export interface EnemySpawnerPrototype extends EntityWithOwnerPrototype {
   absorptions_per_second?: Record<AirbornePollutantID, EnemySpawnerAbsorption>;
@@ -985,6 +1029,7 @@ export interface EnemySpawnerPrototype extends EntityWithOwnerPrototype {
   max_spawn_shift: double;
   min_darkness_to_spawn?: float;
   result_units: UnitSpawnDefinition[];
+  spawn_blocked_trigger?: Trigger;
   spawn_decoration?: CreateDecorativesTriggerEffectItem[];
   spawn_decorations_on_expansion?: boolean;
   spawning_cooldown: [double, double];
@@ -1013,7 +1058,6 @@ export interface EntityPrototype extends Prototype {
   ambient_sounds?: WorldAmbientSoundDefinition | WorldAmbientSoundDefinition[];
   ambient_sounds_group?: EntityID;
   autoplace?: AutoplaceSpecification;
-  build_base_evolution_requirement?: double;
   build_grid_size?: uint8;
   build_sound?: Sound;
   close_sound?: Sound;
@@ -1030,6 +1074,7 @@ export interface EntityPrototype extends Prototype {
   fast_replaceable_group?: string;
   flags?: EntityPrototypeFlags;
   friendly_map_color?: Color;
+  ghost_build_sound?: Sound;
   heating_energy?: Energy;
   hit_visualization_box?: BoundingBox;
   icon?: FileName;
@@ -1057,9 +1102,11 @@ export interface EntityPrototype extends Prototype {
   selection_box?: BoundingBox;
   selection_priority?: uint8;
   shooting_cursor_size?: double;
+  show_fluid_visualization_when_in_cursor?: boolean;
   stateless_visualisation?: StatelessVisualisation | StatelessVisualisation[];
   sticker_box?: BoundingBox;
   surface_conditions?: SurfaceCondition[];
+  tall?: boolean;
   tile_buildability_rules?: TileBuildabilityRule[];
   tile_height?: int32;
   tile_width?: int32;
@@ -1079,7 +1126,7 @@ export interface EntityWithHealthPrototype extends EntityPrototype {
   hide_resistances?: boolean;
   integration_patch?: Sprite4Way;
   integration_patch_render_layer?: RenderLayer;
-  loot?: LootItem[];
+  loot?: ItemProductPrototype[];
   max_health?: float;
   overkill_fraction?: float;
   random_corpse_variation?: boolean;
@@ -1218,6 +1265,7 @@ export interface FluidPrototype extends Prototype {
   auto_barrel?: boolean;
   base_color: Color;
   default_temperature: float;
+  draw_as_glow?: boolean;
   emissions_multiplier?: double;
   flow_color: Color;
   fuel_value?: Energy;
@@ -1228,6 +1276,7 @@ export interface FluidPrototype extends Prototype {
   icon_size?: SpriteSizeType;
   icons?: IconData[];
   max_temperature?: float;
+  spent_fluid?: SpentFluidSpecification;
   visualization_color?: Color;
 }
 export interface FluidStreamPrototype extends EntityPrototype {
@@ -1269,7 +1318,7 @@ export interface FluidTurretPrototype extends TurretPrototype {
   attacking_muzzle_animation_shift?: AnimatedVector;
   ending_attack_muzzle_animation_shift?: AnimatedVector;
   enough_fuel_indicator_light?: LightDefinition;
-  enough_fuel_indicator_picture?: Sprite4Way;
+  enough_fuel_indicator_picture?: Sprite8Way;
   fluid_box: FluidBox;
   fluid_buffer_input_flow: FluidAmount;
   fluid_buffer_size: FluidAmount;
@@ -1278,7 +1327,7 @@ export interface FluidTurretPrototype extends TurretPrototype {
   muzzle_animation?: Animation;
   muzzle_light?: LightDefinition;
   not_enough_fuel_indicator_light?: LightDefinition;
-  not_enough_fuel_indicator_picture?: Sprite4Way;
+  not_enough_fuel_indicator_picture?: Sprite8Way;
   out_of_ammo_alert_icon?: Sprite;
   prepared_muzzle_animation_shift?: AnimatedVector;
   preparing_muzzle_animation_shift?: AnimatedVector;
@@ -1286,10 +1335,17 @@ export interface FluidTurretPrototype extends TurretPrototype {
   turret_base_has_direction: true;
 }
 export interface FluidWagonPrototype extends RollingStockPrototype {
+  base_valve_xy_offset_when_horizontal?: Vector;
+  base_valve_xy_offset_when_vertical?: Vector;
+  base_valve_z_offset_projected_when_horizontal?: float;
+  base_valve_z_offset_projected_when_vertical?: float;
   capacity: FluidAmount;
   connection_category?: string | string[];
   quality_affects_capacity?: boolean;
   tank_count?: uint8;
+  tank_spacing?: float;
+  valve_to_valve_offset_when_horizontal?: Vector;
+  valve_to_valve_offset_when_vertical?: Vector;
 }
 export interface FlyingRobotPrototype extends EntityWithOwnerPrototype {
   energy_per_move?: Energy;
@@ -1346,6 +1402,8 @@ export interface FusionGeneratorPrototype extends EntityWithOwnerPrototype {
   graphics_set?: FusionGeneratorGraphicsSet;
   input_fluid_box: FluidBox;
   max_fluid_usage: FluidAmount;
+  maximum_input_temperature?: float;
+  minimum_input_temperature?: float;
   output_fluid_box: FluidBox;
   perceived_performance?: PerceivedPerformance;
 }
@@ -1355,6 +1413,8 @@ export interface FusionReactorPrototype extends EntityWithOwnerPrototype {
   graphics_set: FusionReactorGraphicsSet;
   input_fluid_box: FluidBox;
   max_fluid_usage: FluidAmount;
+  maximum_input_temperature?: float;
+  minimum_input_temperature?: float;
   neighbour_bonus?: float;
   neighbour_connectable?: NeighbourConnectable;
   output_fluid_box: FluidBox;
@@ -1392,15 +1452,17 @@ export interface GeneratorPrototype extends EntityWithOwnerPrototype {
   energy_source: ElectricEnergySource;
   fluid_box: FluidBox;
   fluid_usage_per_tick: FluidAmount;
-  horizontal_animation?: Animation;
-  horizontal_frozen_patch?: Sprite;
   max_power_output?: Energy;
+  maximum_input_temperature?: float;
   maximum_temperature: float;
+  minimum_input_temperature?: float;
+  output_fluid_box?: FluidBox;
   perceived_performance?: PerceivedPerformance;
+  pictures?: GeneratorPictureSet;
   scale_fluid_usage?: boolean;
   smoke?: SmokeSource[];
-  vertical_animation?: Animation;
-  vertical_frozen_patch?: Sprite;
+  spent_fluid?: SpentFluidSpecification;
+  two_direction_only?: boolean;
 }
 export interface GodControllerPrototype {
   crafting_categories?: RecipeCategoryID[];
@@ -1436,7 +1498,12 @@ export interface HeatInterfacePrototype extends EntityWithOwnerPrototype {
   picture?: Sprite;
 }
 export interface HeatPipePrototype extends EntityWithOwnerPrototype {
+  circuit_connector?: CircuitConnectorDefinition[];
+  circuit_wire_max_distance?: double;
   connection_sprites?: ConnectableEntityGraphics;
+  default_temperature_signal?: SignalIDConnector;
+  draw_circuit_wires?: boolean;
+  draw_copper_wires?: boolean;
   heat_buffer: HeatBuffer;
   heat_glow_sprites?: ConnectableEntityGraphics;
   heating_radius?: float;
@@ -1461,8 +1528,7 @@ export interface InfinityContainerPrototype extends Omit<
   erase_contents_when_mined: boolean;
   gui_mode?: 'all' | 'none' | 'admins';
   inventory_size: ItemStackIndex;
-  logistic_mode?:
-    'active-provider' | 'passive-provider' | 'requester' | 'storage' | 'buffer';
+  logistic_mode?: LogisticMode;
   preserve_contents_when_created?: boolean;
   render_not_in_network_icon?: boolean;
 }
@@ -1475,6 +1541,12 @@ export interface InserterPrototype extends EntityWithOwnerPrototype {
   bulk?: boolean;
   chases_belt_items?: boolean;
   circuit_connector?: [
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+  ];
+  circuit_connector_flipped?: [
     CircuitConnectorDefinition,
     CircuitConnectorDefinition,
     CircuitConnectorDefinition,
@@ -1507,11 +1579,14 @@ export interface InserterPrototype extends EntityWithOwnerPrototype {
   max_belt_stack_size?: uint8;
   pickup_position: Vector;
   platform_frozen?: Sprite4Way;
+  platform_frozen_flipped?: Sprite4Way;
   platform_picture?: Sprite4Way;
+  platform_picture_flipped?: Sprite4Way;
   rotation_speed: double;
   stack_size_bonus?: uint8;
   starting_distance?: double;
   use_easter_egg?: boolean;
+  use_mirroring?: boolean;
   uses_inserter_stack_size_bonus?: boolean;
   wait_for_full_hand?: boolean;
 }
@@ -1545,7 +1620,7 @@ export interface ItemPrototype extends Prototype {
   flags?: ItemPrototypeFlags;
   fuel_acceleration_multiplier?: double;
   fuel_acceleration_multiplier_quality_bonus?: double;
-  fuel_category?: FuelCategoryID;
+  fuel_categories?: FuelCategoryID[];
   fuel_emissions_multiplier?: double;
   fuel_glow_color?: Color;
   fuel_top_speed_multiplier?: double;
@@ -1558,6 +1633,7 @@ export interface ItemPrototype extends Prototype {
   icons?: IconData[];
   ingredient_to_weight_coefficient?: double;
   inventory_move_sound?: Sound;
+  lab_ignores_spoil_percent?: boolean;
   moved_to_hub_when_building?: boolean;
   open_sound?: Sound;
   pick_sound?: Sound;
@@ -1566,10 +1642,16 @@ export interface ItemPrototype extends Prototype {
   place_as_tile?: PlaceAsTile;
   place_result?: EntityID;
   plant_result?: EntityID;
+  quality_affects_spoil_ticks?: boolean;
   random_tint_color?: Color;
   rocket_launch_products?: ItemProductPrototype[];
+  science_capacity?: double;
   send_to_orbit_mode?: SendToOrbitMode;
+  space_platform_request_priority?: boolean;
   spoil_level?: uint8;
+  spoil_quality_change?: int8;
+  spoil_quality_max?: QualityID;
+  spoil_quality_min?: QualityID;
   spoil_result?: ItemID;
   spoil_ticks?: uint32;
   spoil_to_trigger_result?: SpoilToTriggerResult;
@@ -1597,6 +1679,7 @@ export interface ItemWithInventoryPrototype extends ItemWithLabelPrototype {
   item_filters?: ItemID[];
   item_group_filters?: ItemGroupID[];
   item_subgroup_filters?: ItemSubGroupID[];
+  quality_affects_inventory_size?: boolean;
   stack_size: 1;
 }
 export interface ItemWithLabelPrototype extends ItemPrototype {
@@ -1616,6 +1699,11 @@ export interface KillAchievementPrototype extends AchievementPrototype {
 export interface LabPrototype extends EntityWithOwnerPrototype {
   allowed_effects?: EffectTypeLimitation;
   allowed_module_categories?: ModuleCategoryID[];
+  circuit_connector?: CircuitConnectorDefinition;
+  circuit_wire_max_distance?: double;
+  default_technology_level_signal?: SignalIDConnector;
+  draw_circuit_wires?: boolean;
+  draw_copper_wires?: boolean;
   effect_receiver?: EffectReceiver;
   energy_source: EnergySource;
   energy_usage: Energy;
@@ -1657,6 +1745,10 @@ export interface LampPrototype extends EntityWithOwnerPrototype {
 export interface LandMinePrototype extends EntityWithOwnerPrototype {
   action?: Trigger;
   ammo_category?: AmmoCategoryID;
+  circuit_connector?: CircuitConnectorDefinition;
+  circuit_wire_max_distance?: double;
+  draw_circuit_wires?: boolean;
+  draw_copper_wires?: boolean;
   force_die_on_attack?: boolean;
   is_military_target?: boolean;
   picture_safe?: Sprite;
@@ -1691,7 +1783,7 @@ export interface LightningAttractorPrototype extends EntityWithOwnerPrototype {
 export interface LightningPrototype extends EntityPrototype {
   attracted_volume_modifier?: float;
   attractor_hit_effect?: Trigger;
-  damage?: double;
+  damage?: DamageParameters;
   effect_duration: uint16;
   energy?: Energy;
   graphics_set?: LightningGraphicsSet;
@@ -1711,6 +1803,7 @@ export interface LinkedBeltPrototype extends TransportBeltConnectablePrototype {
 export interface LinkedContainerPrototype extends EntityWithOwnerPrototype {
   circuit_connector?: CircuitConnectorDefinition;
   circuit_wire_max_distance?: double;
+  default_empty_slots_signal?: SignalIDConnector;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
   gui_mode?: 'all' | 'none' | 'admins';
@@ -1733,7 +1826,6 @@ export interface LoaderPrototype extends TransportBeltConnectablePrototype {
   allow_rail_interaction?: boolean;
   belt_length?: double;
   circuit_connector?: CircuitConnectorDefinition[];
-  circuit_connector_layer?: RenderLayer;
   circuit_wire_max_distance?: double;
   container_distance?: double;
   draw_circuit_wires?: boolean;
@@ -1765,14 +1857,10 @@ export interface LogisticContainerPrototype extends Omit<
   ContainerPrototype,
   'picture'
 > {
-  animation?: Animation;
-  animation_sound?: Sound;
-  landing_location_offset?: Vector;
-  logistic_mode:
-    'active-provider' | 'passive-provider' | 'requester' | 'storage' | 'buffer';
+  logistic_mode: LogisticMode;
   max_logistic_slots?: uint16;
-  opened_duration?: uint8;
   render_not_in_network_icon?: boolean;
+  robot_door?: RobotDoorSpecification;
   trash_inventory_size?: ItemStackIndex;
   use_exact_mode?: boolean;
 }
@@ -1796,7 +1884,6 @@ export interface MapSettings {
   name: string;
   path_finder: PathFinderSettings;
   pollution: PollutionSettings;
-  steering: SteeringSettings;
   type: 'map-settings';
   unit_group: UnitGroupSettings;
 }
@@ -1807,9 +1894,13 @@ export interface MarketPrototype extends EntityWithOwnerPrototype {
 export interface MiningDrillPrototype extends EntityWithOwnerPrototype {
   allowed_effects?: EffectTypeLimitation;
   allowed_module_categories?: ModuleCategoryID[];
-  base_picture?: Sprite4Way;
-  base_render_layer?: RenderLayer;
   circuit_connector?: [
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+  ];
+  circuit_connector_flipped?: [
     CircuitConnectorDefinition,
     CircuitConnectorDefinition,
     CircuitConnectorDefinition,
@@ -1827,7 +1918,11 @@ export interface MiningDrillPrototype extends EntityWithOwnerPrototype {
   energy_usage: Energy;
   filter_count?: uint8;
   graphics_set?: MiningDrillGraphicsSet;
+  graphics_set_flipped?: MiningDrillGraphicsSet;
   input_fluid_box?: FluidBox;
+  maximum_input_temperature?: float;
+  migrate_horizontal_mirroring?: boolean;
+  minimum_input_temperature?: float;
   mining_speed: double;
   module_slots?: ItemStackIndex;
   monitor_visualization_tint?: Color;
@@ -1837,14 +1932,17 @@ export interface MiningDrillPrototype extends EntityWithOwnerPrototype {
   quality_affects_mining_radius?: boolean;
   quality_affects_module_slots?: boolean;
   radius_visualisation_picture?: Sprite;
+  require_resources_to_place?: boolean;
   resource_categories: ResourceCategoryID[];
   resource_drain_rate_percent?: uint8;
   resource_searching_offset?: Vector;
   resource_searching_radius: double;
   shuffle_resources_to_mine?: boolean;
+  use_mirroring?: boolean;
   uses_force_mining_productivity_bonus?: boolean;
   vector_to_place_result: Vector;
   wet_mining_graphics_set?: MiningDrillGraphicsSet;
+  wet_mining_graphics_set_flipped?: MiningDrillGraphicsSet;
 }
 export interface ModData extends Prototype {
   data: Record<string, AnyBasic>;
@@ -1855,8 +1953,13 @@ export interface ModulePrototype extends ItemPrototype {
   art_style?: string;
   beacon_tint?: BeaconVisualizationTints;
   category: ModuleCategoryID;
+  consumption_quality_multiplier?: float;
   effect: Effect;
+  pollution_quality_multiplier?: float;
+  productivity_quality_multiplier?: float;
+  quality_quality_multiplier?: float;
   requires_beacon_alt_mode?: boolean;
+  speed_quality_multiplier?: float;
   tier: uint32;
 }
 export interface ModuleTransferAchievementPrototype extends AchievementPrototype {
@@ -1902,6 +2005,7 @@ export interface NightVisionEquipmentPrototype extends EquipmentPrototype {
   darkness_to_turn_on?: float;
   deactivate_sound?: Sound;
   energy_input: Energy;
+  sunglasses?: boolean;
 }
 export interface OffshorePumpPrototype extends EntityWithOwnerPrototype {
   always_draw_fluid?: boolean;
@@ -1922,6 +2026,7 @@ export interface OffshorePumpPrototype extends EntityWithOwnerPrototype {
   perceived_performance?: PerceivedPerformance;
   pumping_speed: FluidAmount;
   remove_on_tile_collision?: boolean;
+  show_fluid_visualization_when_in_cursor?: boolean;
 }
 export interface ParticlePrototype extends Prototype {
   draw_shadow_when_on_ground?: boolean;
@@ -1956,17 +2061,36 @@ export interface ParticleSourcePrototype extends EntityPrototype {
   vertical_speed_deviation?: float;
 }
 export interface PipePrototype extends EntityWithOwnerPrototype {
+  circuit_connector?: CircuitConnectorDefinition[];
+  circuit_wire_max_distance?: double;
+  default_fluid_temperature_signal?: SignalIDConnector;
+  draw_circuit_wires?: boolean;
+  draw_copper_wires?: boolean;
+  draw_window?: boolean;
   fluid_box: FluidBox;
   horizontal_window_bounding_box: BoundingBox;
   pictures?: PipePictures;
+  random_variation_on_create?: boolean;
+  show_fluid_visualization_when_in_cursor?: boolean;
   vertical_window_bounding_box: BoundingBox;
 }
 export interface PipeToGroundPrototype extends EntityWithOwnerPrototype {
+  circuit_connector?: [
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+    CircuitConnectorDefinition,
+  ];
+  circuit_wire_max_distance?: double;
+  default_fluid_temperature_signal?: SignalIDConnector;
   disabled_visualization?: Sprite4Way;
+  draw_circuit_wires?: boolean;
+  draw_copper_wires?: boolean;
   draw_fluid_icon_override?: boolean;
   fluid_box: FluidBox;
   frozen_patch?: Sprite4Way;
   pictures?: Sprite4Way;
+  show_fluid_visualization_when_in_cursor?: boolean;
   visualization?: Sprite4Way;
 }
 export interface PlaceEquipmentAchievementPrototype extends AchievementPrototype {
@@ -1990,7 +2114,9 @@ export interface PlanetPrototype extends SpaceLocationPrototype {
 }
 export interface PlantPrototype extends TreePrototype {
   agricultural_tower_tint?: RecipeTints;
+  growth_mounds?: Sprite[];
   growth_ticks: MapTick;
+  growth_variations?: TreeGrowth[];
   harvest_emissions?: Record<AirbornePollutantID, double>;
 }
 export interface PlayerDamagedAchievementPrototype extends AchievementPrototype {
@@ -2089,15 +2215,19 @@ export interface PrototypeBase {
   type: string;
 }
 export interface ProxyContainerPrototype extends EntityWithOwnerPrototype {
-  circuit_connector?: CircuitConnectorDefinition;
+  circuit_connector?: CircuitConnectorDefinition[];
   circuit_wire_max_distance?: double;
+  default_empty_slots_signal?: SignalIDConnector;
+  direction_count?: uint8;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
   draw_inventory_content?: boolean;
-  picture?: Sprite;
+  picture?: Sprite4Way;
 }
 export interface PumpPrototype extends EntityWithOwnerPrototype {
   animations?: Animation4Way;
+  arm_orienting_sound?: InterruptibleSound;
+  base_lifting_sound?: InterruptibleSound;
   circuit_connector?: [
     CircuitConnectorDefinition,
     CircuitConnectorDefinition,
@@ -2105,6 +2235,7 @@ export interface PumpPrototype extends EntityWithOwnerPrototype {
     CircuitConnectorDefinition,
   ];
   circuit_wire_max_distance?: double;
+  clamp_sound?: Sound;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
   energy_source: EnergySource;
@@ -2112,13 +2243,14 @@ export interface PumpPrototype extends EntityWithOwnerPrototype {
   flow_scaling?: boolean;
   fluid_animation?: Animation4Way;
   fluid_box: FluidBox;
-  fluid_wagon_connector_alignment_tolerance?: double;
   fluid_wagon_connector_frame_count?: uint8;
-  fluid_wagon_connector_graphics?: FluidWagonConnectorGraphics;
   fluid_wagon_connector_speed?: double;
+  fluid_wagon_tank_valve_max_distance?: double;
   frozen_patch?: Sprite4Way;
   glass_pictures?: Sprite4Way;
   pumping_speed: FluidAmount;
+  show_fluid_visualization_when_in_cursor?: boolean;
+  wagon_connection_graphics?: PumpWagonConnectionGraphics;
 }
 export interface QualityPrototype extends Prototype {
   accumulator_capacity_multiplier?: double;
@@ -2126,6 +2258,8 @@ export interface QualityPrototype extends Prototype {
   beacon_module_slots_bonus?: ItemStackIndex;
   beacon_power_usage_multiplier?: float;
   beacon_supply_area_distance_bonus?: float;
+  cargo_wagon_inventory_size_multiplier?: double;
+  chain_probability?: double;
   color: Color;
   crafting_machine_energy_usage_multiplier?: double;
   crafting_machine_module_slots_bonus?: ItemStackIndex;
@@ -2146,22 +2280,34 @@ export interface QualityPrototype extends Prototype {
   lab_module_slots_bonus?: ItemStackIndex;
   lab_research_speed_multiplier?: double;
   level: uint32;
+  locomotive_power_multiplier?: double;
   logistic_cell_charging_energy_multiplier?: double;
   logistic_cell_charging_station_count_bonus?: uint32;
   mining_drill_mining_radius_bonus?: float;
   mining_drill_module_slots_bonus?: ItemStackIndex;
   mining_drill_resource_drain_multiplier?: float;
+  module_consumption_multiplier?: float;
+  module_pollution_multiplier?: float;
+  module_productivity_multiplier?: float;
+  module_quality_multiplier?: float;
+  module_speed_multiplier?: float;
   name: string;
   next?: QualityID;
   next_probability?: double;
+  previous_chain_probability?: double;
+  previous_probability?: double;
   range_multiplier?: double;
+  rolling_stock_max_speed_multiplier?: double;
+  science_capacity_multiplier?: double;
   science_pack_drain_multiplier?: float;
+  spoil_ticks_multiplier?: float;
   tool_durability_multiplier?: double;
 }
 export interface RadarPrototype extends EntityWithOwnerPrototype {
   circuit_connector?: CircuitConnectorDefinition;
   circuit_wire_max_distance?: double;
   connects_to_other_radars?: boolean;
+  default_universe_channel?: SignalIDConnector;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
   energy_fraction_to_connect?: float;
@@ -2193,7 +2339,7 @@ export interface RailPrototype extends EntityWithOwnerPrototype {
   extra_planner_penalty?: double;
   fence_pictures?: RailFenceGraphicsSet;
   forced_fence_segment_count?: uint8;
-  pictures: RailPictureSet;
+  pictures?: RailPictureSet;
   removes_soft_decoratives?: boolean;
   selection_box?: BoundingBox;
   selection_priority?: uint8;
@@ -2204,11 +2350,12 @@ export interface RailRampPrototype extends RailPrototype {
   collision_mask_allow_on_deep_oil_ocean?: CollisionMaskConnector;
   name: string;
   support_range?: float;
+  tall?: boolean;
 }
 export interface RailRemnantsPrototype extends CorpsePrototype {
   build_grid_size?: 2;
   collision_box?: BoundingBox;
-  pictures: RailPictureSet;
+  pictures?: RailPictureSet;
   related_rail: EntityID;
   secondary_collision_box?: BoundingBox;
 }
@@ -2259,14 +2406,15 @@ export interface ReactorPrototype extends EntityWithOwnerPrototype {
   lower_layer_picture?: Sprite;
   meltdown_action?: Trigger;
   neighbour_bonus?: double;
+  neighbour_connectable?: NeighbourConnectable;
   picture?: Sprite;
   scale_energy_usage?: boolean;
+  temperature_to_suppress_energy_icons?: double;
   use_fuel_glow_color?: boolean;
   working_light_picture?: Animation;
 }
 export type RecipeCategory = Prototype;
 export interface RecipePrototype extends Prototype {
-  additional_categories?: RecipeCategoryID[];
   allow_as_intermediate?: boolean;
   allow_consumption?: boolean;
   allow_consumption_message?: LocalisedString;
@@ -2284,9 +2432,9 @@ export interface RecipePrototype extends Prototype {
   allowed_module_categories?: ModuleCategoryID[];
   alternative_unlock_methods?: TechnologyID[];
   always_show_made_in?: boolean;
-  always_show_products?: boolean;
   auto_recycle?: boolean;
-  category?: RecipeCategoryID;
+  can_set_quality?: boolean;
+  categories?: RecipeCategoryID[];
   crafting_machine_tint?: RecipeTints;
   emissions_multiplier?: double;
   enabled?: boolean;
@@ -2304,11 +2452,12 @@ export interface RecipePrototype extends Prototype {
   maximum_productivity?: double;
   overload_multiplier?: uint32;
   preserve_products_in_machine_output?: boolean;
+  raise_on_crafted?: boolean;
+  recycle_to_ingredients_of?: RecipeID;
   requester_paste_multiplier?: uint32;
-  reset_freshness_on_craft?: boolean;
-  result_is_always_fresh?: boolean;
+  requires_ingredients_to_unlock_results?: boolean;
   results?: ProductPrototype[];
-  show_amount_in_title?: boolean;
+  sort_item_ingredients?: boolean;
   surface_conditions?: SurfaceCondition[];
   unlock_results?: boolean;
 }
@@ -2440,6 +2589,7 @@ export interface RobotWithLogisticInterfacePrototype extends FlyingRobotPrototyp
   in_motion?: RotatedAnimation;
   max_payload_size: ItemCountType;
   max_payload_size_after_bonus?: ItemCountType;
+  require_charge_to_mine?: boolean;
   shadow_idle?: RotatedAnimation;
   shadow_in_motion?: RotatedAnimation;
 }
@@ -2450,6 +2600,7 @@ export interface RocketSiloPrototype extends AssemblingMachinePrototype {
   arm_01_back_animation?: Animation;
   arm_02_right_animation?: Animation;
   arm_03_front_animation?: Animation;
+  arms_speed_modifier_per_quality_level?: double;
   base_day_sprite?: Sprite;
   base_engine_light?: LightDefinition;
   base_front_frozen?: Sprite;
@@ -2463,6 +2614,7 @@ export interface RocketSiloPrototype extends AssemblingMachinePrototype {
   clamps_off_trigger?: TriggerEffect;
   clamps_on_sound?: Sound;
   clamps_on_trigger?: TriggerEffect;
+  default_launched_signal?: SignalIDConnector;
   door_back_frozen?: Sprite;
   door_back_open_offset: Vector;
   door_back_sprite?: Sprite;
@@ -2479,6 +2631,7 @@ export interface RocketSiloPrototype extends AssemblingMachinePrototype {
   lamp_energy_usage: Energy;
   launch_to_space_platforms?: boolean;
   launch_wait_time?: uint8;
+  lift_weight?: Weight;
   light_blinking_speed: double;
   logistic_trash_inventory_size?: ItemStackIndex;
   quick_alarm_sound?: Sound;
@@ -2487,12 +2640,15 @@ export interface RocketSiloPrototype extends AssemblingMachinePrototype {
   red_lights_back_sprites?: Sprite;
   red_lights_front_sprites?: Sprite;
   render_not_in_network_icon?: boolean;
+  robot_door?: RobotDoorSpecification;
+  rocket_engine_starting_speed_modifier_per_quality_level?: double;
   rocket_entity: EntityID;
   rocket_glow_overlay_sprite?: Sprite;
   rocket_parts_required: uint32;
   rocket_parts_storage_cap?: uint32;
   rocket_quick_relaunch_start_offset: double;
   rocket_rising_delay?: uint8;
+  rocket_rising_speed_modifier_per_quality_level?: double;
   rocket_shadow_overlay_sprite?: Sprite;
   satellite_animation?: Animation;
   satellite_shadow_animation?: Animation;
@@ -2564,8 +2720,9 @@ export interface RollingStockPrototype extends VehiclePrototype {
   elevated_selection_priority?: uint8;
   horizontal_doors?: Animation;
   joint_distance: double;
-  max_speed: double;
+  max_speed?: double;
   pictures?: RollingStockRotatedSlopedGraphics;
+  quality_affects_max_speed?: boolean;
   stand_by_light?: LightDefinition;
   tie_distance?: double;
   transition_collision_mask?: CollisionMaskConnector;
@@ -2613,17 +2770,22 @@ export interface SelectionToolPrototype extends ItemWithLabelPrototype {
   mouse_cursor?: MouseCursorID;
   reverse_select?: SelectionModeData;
   select: SelectionModeData;
+  send_pre_selection_events?: boolean;
   skip_fog_of_war?: boolean;
   super_forced_select?: SelectionModeData;
 }
 export interface SelectorCombinatorPrototype extends CombinatorPrototype {
   count_symbol_sprites?: Sprite4Way;
+  default_day_length_output_signal?: SignalIDConnector;
+  default_day_tick_output_signal?: SignalIDConnector;
+  default_game_tick_output_signal?: SignalIDConnector;
   max_symbol_sprites?: Sprite4Way;
   min_symbol_sprites?: Sprite4Way;
   quality_symbol_sprites?: Sprite4Way;
   random_symbol_sprites?: Sprite4Way;
   rocket_capacity_sprites?: Sprite4Way;
   stack_size_sprites?: Sprite4Way;
+  time_symbol_sprites?: Sprite4Way;
 }
 export interface ShootAchievementPrototype extends AchievementPrototype {
   ammo_type?: ItemID;
@@ -2639,6 +2801,7 @@ export interface ShortcutPrototype extends Prototype {
     | 'toggle-personal-roboport'
     | 'toggle-personal-logistic-requests'
     | 'toggle-equipment-movement-bonus'
+    | 'toggle-tall-entity-visibility'
     | 'spawn-item'
     | 'lua';
   associated_control_input?: string;
@@ -2666,6 +2829,7 @@ export interface SimpleEntityPrototype extends EntityWithHealthPrototype {
   random_variation_on_create?: boolean;
   render_layer?: RenderLayer;
   secondary_draw_order?: int8;
+  shuffled_variation_on_chunk_generated?: boolean;
   stateless_visualisation_variations?: (
     StatelessVisualisation | StatelessVisualisation[]
   )[];
@@ -2770,6 +2934,8 @@ export interface SpaceConnectionPrototype extends Prototype {
   icon_size?: SpriteSizeType;
   icons?: IconData[];
   length?: uint32;
+  origin?: MapPosition;
+  shape?: 'arc' | 'line';
   to: SpaceLocationID;
 }
 export interface SpaceLocationPrototype extends Prototype {
@@ -2787,9 +2953,11 @@ export interface SpaceLocationPrototype extends Prototype {
   label_orientation?: RealOrientation;
   magnitude?: double;
   orientation: RealOrientation;
+  origin?: MapPosition;
   parked_platforms_orientation?: RealOrientation;
   planet_procession_set?: ProcessionSet;
   platform_procession_set?: ProcessionSet;
+  platform_surface_render_parameters?: SurfaceRenderParameters;
   procession_audio_catalogue?: ProcessionAudioCatalogue;
   procession_graphic_catalogue?: ProcessionGraphicCatalogue;
   solar_power_in_space?: double;
@@ -2804,15 +2972,14 @@ export interface SpacePlatformHubPrototype extends EntityWithOwnerPrototype {
   circuit_connector?: CircuitConnectorDefinition;
   circuit_wire_max_distance?: double;
   default_damage_taken_signal?: SignalIDConnector;
+  default_empty_slots_signal?: SignalIDConnector;
   default_speed_signal?: SignalIDConnector;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
-  dump_container: EntityID;
   graphics_set?: CargoBayConnectableGraphicsSet;
   inventory_size: ItemStackIndex;
   persistent_ambient_sounds?: PersistentWorldAmbientSoundsDefinition;
   platform_repair_speed_modifier?: float;
-  surface_render_parameters?: SurfaceRenderParameters;
   weight?: Weight;
 }
 export interface SpacePlatformStarterPackPrototype extends ItemPrototype {
@@ -2857,6 +3024,7 @@ export interface SpiderUnitPrototype extends EntityWithOwnerPrototype {
   absorptions_to_join_attack?: Record<AirbornePollutantID, float>;
   ai_settings?: UnitAISettings;
   attack_parameters: AttackParameters;
+  buildable_entities?: EntityID[];
   distraction_cooldown: uint32;
   dying_sound?: Sound;
   graphics_set?: SpiderTorsoGraphicsSet;
@@ -2866,6 +3034,7 @@ export interface SpiderUnitPrototype extends EntityWithOwnerPrototype {
   radar_range?: uint32;
   spawning_time_modifier?: double;
   spider_engine: SpiderEngineSpecification;
+  steering?: SteeringSettings;
   torso_bob_speed?: float;
   torso_rotation_speed?: float;
   vision_distance: double;
@@ -2903,6 +3072,8 @@ export interface SplitterPrototype extends TransportBeltConnectablePrototype {
   default_output_right_condition?: CircuitConditionConnector;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
+  exchange_input_lines?: boolean;
+  exchange_output_lines?: boolean;
   frozen_patch?: Sprite4Way;
   related_transport_belt?: EntityID;
   structure?: Animation4Way;
@@ -2989,12 +3160,14 @@ export interface StorageTankPrototype extends EntityWithOwnerPrototype {
     CircuitConnectorDefinition,
   ];
   circuit_wire_max_distance?: double;
+  default_fluid_temperature_signal?: SignalIDConnector;
   draw_circuit_wires?: boolean;
   draw_copper_wires?: boolean;
   flow_length_in_ticks: uint32;
   fluid_box: FluidBox;
   pictures?: StorageTankPictures;
   show_fluid_icon?: boolean;
+  show_fluid_visualization_when_in_cursor?: boolean;
   two_direction_only?: boolean;
   window_bounding_box: BoundingBox;
 }
@@ -3040,7 +3213,11 @@ export interface ThrusterPrototype extends EntityWithOwnerPrototype {
   fuel_fluid_box: FluidBox;
   graphics_set?: ThrusterGraphicsSet;
   max_performance: ThrusterPerformancePoint;
+  maximum_fuel_temperature?: float;
+  maximum_oxidizer_temperature?: float;
   min_performance: ThrusterPerformancePoint;
+  minimum_fuel_temperature?: float;
+  minimum_oxidizer_temperature?: float;
   oxidizer_fluid_box: FluidBox;
   plumes?: PlumesSpecification;
 }
@@ -3067,7 +3244,7 @@ export interface TilePrototype extends Prototype {
   built_animation_frame?: uint32;
   can_be_part_of_blueprint?: boolean;
   check_collision_with_entities?: boolean;
-  collision_mask: CollisionMaskConnector;
+  collision_mask: TileCollisionMaskConnector;
   decorative_removal_probability?: float;
   default_cover_tile?: TileID;
   default_destroyed_dropped_item_trigger?: Trigger;
@@ -3267,6 +3444,7 @@ export interface TurretPrototype extends EntityWithOwnerPrototype {
   ignore_target_mask?: TriggerTargetMask;
   integration?: Sprite;
   is_military_target?: boolean;
+  leave_attacking_if_shoot_fails?: boolean;
   prepare_range?: double;
   prepared_alternative_animation?: RotatedAnimation8Way;
   prepared_alternative_chance?: float;
@@ -3328,6 +3506,7 @@ export interface UnitPrototype extends EntityWithOwnerPrototype {
   allow_run_time_change_of_is_military_target?: false;
   alternative_attacking_frame_sequence?: UnitAlternativeFrameSequence;
   attack_parameters: AttackParameters;
+  buildable_entities?: EntityID[];
   can_open_gates?: boolean;
   distance_per_frame: float;
   distraction_cooldown: uint32;
@@ -3345,6 +3524,7 @@ export interface UnitPrototype extends EntityWithOwnerPrototype {
   run_animation: RotatedAnimation;
   running_sound_animation_positions?: float[];
   spawning_time_modifier?: double;
+  steering?: SteeringSettings;
   vision_distance: double;
   walking_sound?: Sound;
   warcry?: Sound;
@@ -3380,18 +3560,16 @@ export interface UtilityConstants extends PrototypeBase {
   asteroid_collector_static_head_swing_segment_count: uint32;
   asteroid_collector_static_head_swing_strength_scale: float;
   asteroid_fading_range: float;
+  asteroid_min_damage_modifier: float;
   asteroid_position_offset_to_speed_coefficient: double;
   asteroid_spawning_offset: SimpleBoundingBox;
   asteroid_spawning_with_random_orientation_max_speed: double;
   blueprint_big_slots_per_row: uint8;
   blueprint_small_slots_per_row: uint8;
-  bonus_gui_ordering: BonusGuiOrdering;
-  building_buildable_tint: Color;
-  building_buildable_too_far_tint: Color;
+  bonus_gui_ordering: BonusUtilityConstants;
+  build_preview_tints: BuildPreviewTints;
   building_collision_mask: CollisionMaskConnector;
-  building_ignorable_tint: Color;
   building_no_tint: Color;
-  building_not_buildable_tint: Color;
   capsule_range_visualization_color: Color;
   capture_water_mask_at_layer: uint8;
   chart: ChartUtilityConstants;
@@ -3416,12 +3594,14 @@ export interface UtilityConstants extends PrototypeBase {
   default_pipeline_extent: double;
   default_planet_procession_set: ProcessionSet;
   default_platform_procession_set: ProcessionSet;
+  default_platform_surface_render_parameters: SurfaceRenderParameters;
   default_player_force_color: Color;
+  default_rocket_lift_weight: Weight;
   default_scorch_mark_color: Color;
   default_trigger_target_mask_by_type?: Record<string, TriggerTargetMask>;
   disabled_recipe_slot_background_tint: Color;
   disabled_recipe_slot_tint: Color;
-  drop_item_radius: float;
+  drop_item_radius: double;
   dynamic_recipe_overload_factor: double;
   ejected_item_direction_variation: double;
   ejected_item_friction: double;
@@ -3435,22 +3615,27 @@ export interface UtilityConstants extends PrototypeBase {
   equipment_default_background_border_color: Color;
   equipment_default_background_color: Color;
   equipment_default_grabbed_background_color: Color;
+  equipment_disabled_background_tint: Color;
+  equipment_disabled_tint: Color;
   explosions_in_simulation_volume_modifier: float;
   factoriopedia_recycling_recipe_categories: RecipeCategoryID[];
+  far_away_chunk_generation_radius: uint8;
   feedback_screenshot_file_name: string;
   feedback_screenshot_subfolder_name: string;
   filter_outline_color: Color;
-  flying_text_ttl: uint32;
+  flying_text_ttl: int32;
   forced_enabled_recipe_slot_background_tint: Color;
   freezing_temperature: double;
   frozen_color_lookup: ColorLookupTable;
   ghost_layer: CollisionLayerID;
+  ghost_product_count_tint: Color;
   ghost_shader_tint: GhostTintSet;
   ghost_shaderless_tint: GhostTintSet;
   ghost_shimmer_settings: GhostShimmerConfig;
   gui_remark_color: Color;
   gui_search_match_background_color: Color;
   gui_search_match_foreground_color: Color;
+  huge_area_size: float;
   huge_platform_animation_sound_area: float;
   icon_shadow_color: Color;
   icon_shadow_inset: float;
@@ -3485,9 +3670,8 @@ export interface UtilityConstants extends PrototypeBase {
   main_menu_background_vignette_sharpness: float;
   main_menu_simulations?: Record<string, SimulationDefinition>;
   manual_rail_building_reach_modifier: double;
-  map_editor: MapEditorConstants;
+  map_editor: EditorUtilityConstants;
   max_belt_stack_size: uint8;
-  max_fluid_flow: FluidAmount;
   max_logistic_filter_count: LogisticFilterIndex;
   max_terrain_building_size: uint8;
   maximum_quality_jump: uint8;
@@ -3495,8 +3679,6 @@ export interface UtilityConstants extends PrototypeBase {
   medium_area_size: float;
   medium_blueprint_area_size: float;
   merge_bonus_gui_production_bonuses?: boolean;
-  minimap_slot_clicked_tint: Color;
-  minimap_slot_hovered_tint: Color;
   minimum_recipe_overload_multiplier: uint32;
   missing_preview_sprite_location: FileName;
   module_inventory_width: uint8;
@@ -3509,7 +3691,6 @@ export interface UtilityConstants extends PrototypeBase {
   recipe_step_limit: uint32;
   remote_view_LPF_max_cutoff_frequency: float;
   remote_view_LPF_min_cutoff_frequency: float;
-  rocket_lift_weight: Weight;
   script_command_console_chat_color: Color;
   select_group_row_count: uint8;
   select_slot_row_count: uint8;
@@ -3518,6 +3699,7 @@ export interface UtilityConstants extends PrototypeBase {
   show_chunk_components_collision_mask: CollisionMaskConnector;
   small_area_size: float;
   small_blueprint_area_size: float;
+  sound_fade_ticks: uint32;
   space_LPF_max_cutoff_frequency: float;
   space_LPF_min_cutoff_frequency: float;
   space_platform_acceleration_expression: MathExpression;
@@ -3533,6 +3715,8 @@ export interface UtilityConstants extends PrototypeBase {
   starmap_orbit_default_color: Color;
   starmap_orbit_disabled_color: Color;
   starmap_orbit_hovered_color: Color;
+  tall_entity_smoke_tint: Color;
+  tall_entity_tint: Color;
   time_to_show_full_health_bar: MapTick;
   tooltip_monitor_edge_border: int32;
   train_inactivity_wait_condition_default: uint32;
@@ -3559,25 +3743,27 @@ export interface UtilityConstants extends PrototypeBase {
   unit_group_max_pursue_distance: double;
   unit_group_pathfind_resolution: int8;
   walking_sound_count_reduction_rate: float;
-  water_collision_mask: CollisionMaskConnector;
+  water_collision_mask: TileCollisionMaskConnector;
   weapons_in_simulation_volume_modifier: float;
   zero_count_value_tint: Color;
-  zoom_to_world_can_use_nightvision: boolean;
-  zoom_to_world_daytime_color_lookup: DaytimeColorLookupTable;
-  zoom_to_world_effect_strength: float;
 }
 export interface UtilitySounds extends PrototypeBase {
   achievement_unlocked: Sound;
+  adjust_blueprint_snapping: Sound;
   alert_destroyed: Sound;
+  alert_expansion_base_built: Sound;
   armor_insert: Sound;
   armor_remove: Sound;
   axe_fighting: Sound;
   axe_mining_ore: Sound;
   axe_mining_stone: Sound;
+  blueprint_preview_build: Sound;
+  blueprint_preview_mine: Sound;
   build_animated_huge: Sound;
   build_animated_large: Sound;
   build_animated_medium: Sound;
   build_animated_small: Sound;
+  build_behemoth: Sound;
   build_blueprint_huge: Sound;
   build_blueprint_large: Sound;
   build_blueprint_medium: Sound;
@@ -3589,10 +3775,23 @@ export interface UtilitySounds extends PrototypeBase {
   build_medium: Sound;
   build_small: Sound;
   cannot_build: Sound;
+  change_quality: Sound;
   clear_cursor: Sound;
   confirm: Sound;
   console_message: Sound;
+  console_platform_created: Sound;
+  console_platform_destroyed: Sound;
+  console_player_changed_logistic_group: Sound;
+  console_player_died: Sound;
+  console_player_joined: Sound;
+  console_player_left: Sound;
+  console_player_paused_game: Sound;
+  console_player_research: Sound;
+  console_player_respawned: Sound;
+  console_player_resumed_game: Sound;
   crafting_finished: Sound;
+  cycle_blueprint_book: Sound;
+  deconstruct_behemoth: Sound;
   deconstruct_huge: Sound;
   deconstruct_large: Sound;
   deconstruct_medium: Sound;
@@ -3608,11 +3807,16 @@ export interface UtilitySounds extends PrototypeBase {
   game_won: Sound;
   gui_click: Sound;
   gui_switch: Sound;
+  gui_tab: Sound;
+  gui_toggle: Sound;
+  heat_pipe_walking_sound: Sound;
   inventory_click: Sound;
   inventory_move: Sound;
   item_deleted: Sound;
   item_spawned: Sound;
   list_box_click: Sound;
+  machine_gui_close: Sound;
+  machine_gui_open: Sound;
   metal_walking_sound: Sound;
   mining_wood: Sound;
   new_objective: Sound;
@@ -3628,6 +3832,7 @@ export interface UtilitySounds extends PrototypeBase {
   segment_dying_sound?: Sound;
   smart_pipette: Sound;
   switch_gun: Sound;
+  toggle_show_entity_info: Sound;
   tutorial_notice: Sound;
   undo: Sound;
   wire_connect_pole: Sound;
@@ -3674,6 +3879,7 @@ export interface UtilitySprites extends PrototypeBase {
   bulk_inserter_capacity_bonus_modifier_icon: Sprite;
   cable_editor_icon: Sprite;
   cargo_bay_not_connected_icon: Sprite;
+  cargo_bay_too_far_from_source_icon: Sprite;
   cargo_landing_pad_count_modifier_constant?: Sprite;
   cargo_landing_pad_count_modifier_icon: Sprite;
   center: Sprite;
@@ -3943,6 +4149,7 @@ export interface UtilitySprites extends PrototypeBase {
   equipment_slot: Sprite;
   expand: Sprite;
   expand_dots: Sprite;
+  expansion_base_built_icon: Sprite;
   explosion_chart_visualization: Animation;
   export: Sprite;
   export_slot: Sprite;
@@ -3951,10 +4158,10 @@ export interface UtilitySprites extends PrototypeBase {
   fluid_icon: Sprite;
   fluid_indication_arrow: Sprite;
   fluid_indication_arrow_both_ways: Sprite;
+  fluid_mixing_icon: Sprite;
   fluid_visualization_connection: Sprite;
   fluid_visualization_connection_both_ways: Sprite;
   fluid_visualization_connection_underground: Sprite;
-  fluid_visualization_extent_arrow: Sprite;
   follower_robot_lifetime_modifier_constant?: Sprite;
   follower_robot_lifetime_modifier_icon: Sprite;
   force_editor_icon: Sprite;
@@ -4016,6 +4223,8 @@ export interface UtilitySprites extends PrototypeBase {
   lua_snippet_tool_icon: Sprite;
   map: Sprite;
   map_exchange_string: Sprite;
+  max_cargo_bay_unloading_distance_modifier_constant?: Sprite;
+  max_cargo_bay_unloading_distance_modifier_icon: Sprite;
   max_distance_underground_remove_belts: Sprite;
   max_failed_attempts_per_tick_per_construction_queue_modifier_constant?: Sprite;
   max_failed_attempts_per_tick_per_construction_queue_modifier_icon: Sprite;
@@ -4087,6 +4296,8 @@ export interface UtilitySprites extends PrototypeBase {
   rebuild_mark: Sprite;
   recharge_icon: Sprite;
   recipe_arrow: Sprite;
+  recipe_ghost_arrow: Sprite;
+  recipe_potential_arrow: Sprite;
   red_wire: Sprite;
   red_wire_highlight: Sprite;
   reference_point: Sprite;
@@ -4122,11 +4333,14 @@ export interface UtilitySprites extends PrototypeBase {
   show_worker_robots_in_map_view: Sprite;
   shuffle: Sprite;
   side_menu_achievements_icon: Sprite;
+  side_menu_alerts_config_icon: Sprite;
   side_menu_blueprint_library_icon: Sprite;
   side_menu_bonus_icon: Sprite;
   side_menu_factoriopedia_icon: Sprite;
   side_menu_logistic_networks_icon: Sprite;
   side_menu_map_icon: Sprite;
+  side_menu_master_mute_muted_icon: Sprite;
+  side_menu_master_mute_unmuted_icon: Sprite;
   side_menu_menu_icon: Sprite;
   side_menu_players_icon: Sprite;
   side_menu_production_icon: Sprite;
@@ -4153,7 +4367,7 @@ export interface UtilitySprites extends PrototypeBase {
   starmap_platform_stopped: Sprite;
   starmap_platform_stopped_clicked: Sprite;
   starmap_platform_stopped_hovered: Sprite;
-  starmap_star: Sprite;
+  starmap_star?: Sprite;
   station_name: Sprite;
   status_blue: Sprite;
   status_inactive: Sprite;
@@ -4192,6 +4406,8 @@ export interface UtilitySprites extends PrototypeBase {
   underground_remove_pipes: Sprite;
   unlock_circuit_network_modifier_constant?: Sprite;
   unlock_circuit_network_modifier_icon: Sprite;
+  unlock_logistic_network_modifier_constant?: Sprite;
+  unlock_logistic_network_modifier_icon: Sprite;
   unlock_quality_modifier_constant?: Sprite;
   unlock_quality_modifier_icon: Sprite;
   unlock_recipe_modifier_constant?: Sprite;
@@ -4200,6 +4416,8 @@ export interface UtilitySprites extends PrototypeBase {
   unlock_space_location_modifier_icon: Sprite;
   unlock_space_platforms_modifier_constant?: Sprite;
   unlock_space_platforms_modifier_icon: Sprite;
+  unlock_travel_to_space_platforms_modifier_constant?: Sprite;
+  unlock_travel_to_space_platforms_modifier_icon: Sprite;
   upgrade_blueprint: Sprite;
   upgrade_mark: Sprite;
   variations_tool_icon: Sprite;
@@ -4230,13 +4448,13 @@ export interface ValvePrototype extends EntityWithOwnerPrototype {
 export interface VehiclePrototype extends EntityWithOwnerPrototype {
   allow_passengers?: boolean;
   allow_remote_driving?: boolean;
-  braking_power: Energy | double;
+  braking_force: double;
   chunk_exploration_radius?: uint32;
   crash_trigger?: TriggerEffect;
   deliver_category?: string;
   energy_per_hit_point: double;
   equipment_grid?: EquipmentGridID;
-  friction: double;
+  friction_force: double;
   impact_speed_to_volume_ratio?: double;
   minimap_representation?: Sprite;
   selected_minimap_representation?: Sprite;
@@ -4360,7 +4578,7 @@ export type AlternativeBuildTipTrigger = CountBasedTipTrigger & {
   type: 'alternative-build';
 };
 export type AmbientSoundType =
-  'menu-track' | 'main-track' | 'hero-track' | 'interlude';
+  'menu-track' | 'main-track' | 'hero-track' | 'interlude' | 'script-track';
 export type AmmoCategoryID = string;
 export type AmmoDamageModifier = BaseModifier & {
   ammo_category: AmmoCategoryID;
@@ -4376,6 +4594,7 @@ export type AmmoType = {
   consumption_modifier?: float;
   cooldown_modifier?: double;
   energy_consumption?: Energy;
+  force_clamp_to_max_range?: boolean;
   range_modifier?: double;
   source_type?: AmmoSourceType;
   target_filter?: EntityID[];
@@ -4416,6 +4635,7 @@ export type AnimationElement = {
 };
 export type AnimationFrameSequence = uint16[];
 export type AnimationParameters = SpriteParameters & {
+  allow_reducing_frames?: boolean;
   animation_speed?: float;
   dice?: uint8;
   dice_x?: uint8;
@@ -4528,6 +4748,7 @@ export type AnyPrototype =
   | DontResearchBeforeResearchingAchievementPrototype
   | DontUseEntityInEnergyProductionAchievementPrototype
   | EditorControllerPrototype
+  | ElectricEnergyInterfaceEquipmentPrototype
   | ElectricEnergyInterfacePrototype
   | ElectricPolePrototype
   | ElectricTurretPrototype
@@ -4731,6 +4952,7 @@ export type ApplyTileTint = 'primary' | 'secondary';
 export type AreaTriggerItem = TriggerItem & {
   collision_mode?: 'distance-from-collision-box' | 'distance-from-center';
   radius: double;
+  require_origin_is_valid?: boolean;
   show_in_tooltip?: boolean;
   target_enemies?: boolean;
   target_entities?: boolean;
@@ -4854,6 +5076,7 @@ export type BaseAttackParameters = {
   range_mode?: RangeMode;
   rotate_penalty?: float;
   sound?: LayeredSound;
+  threatening_asteroid_penalty?: float;
   true_collinear_ejection?: boolean;
   turn_range?: float;
   use_shooter_direction?: boolean;
@@ -4869,6 +5092,16 @@ export type BaseModifier = {
   icon?: FileName;
   icon_size?: SpriteSizeType;
   icons?: IconData[];
+};
+export type BasePumpWagonConnectionAnimations = {
+  input?: BasePumpWagonConnectionAnimations4Way;
+  output?: BasePumpWagonConnectionAnimations4Way;
+};
+export type BasePumpWagonConnectionAnimations4Way = {
+  east: Animation;
+  north: Animation;
+  south: Animation;
+  west: Animation;
 };
 export type BaseStyleSpecification = {
   bottom_margin?: int16;
@@ -5008,19 +5241,19 @@ export type BoilerPictures = {
   patch?: Sprite;
   structure: Animation;
 };
-export type BonusGuiOrdering = {
-  artillery_range: Order;
-  beacon_distribution: Order;
-  bulk_inserter: Order;
-  character: Order;
-  follower_robots: Order;
-  inserter: Order;
-  mining_productivity: Order;
-  research_speed: Order;
-  stack_inserter: Order;
-  train_braking_force: Order;
-  turret_attack: Order;
-  worker_robots: Order;
+export type BonusUtilityConstants = {
+  artillery_range: string;
+  beacon_distribution: string;
+  bulk_inserter: string;
+  character: string;
+  follower_robots: string;
+  inserter: string;
+  mining_productivity: string;
+  research_speed: string;
+  stack_inserter: string;
+  train_braking_force: string;
+  turret_attack: string;
+  worker_robots: string;
 };
 export type BoolModifier = BaseModifier & { modifier: boolean };
 export type BorderImageSet = {
@@ -5075,17 +5308,31 @@ export type BuildEntityTipTrigger = CountBasedTipTrigger & {
   type: 'build-entity';
 };
 export type BuildMode = 'normal' | 'forced' | 'superforced';
+export type BuildPreviewTintSet = {
+  buildable?: Color;
+  buildable_too_far?: Color;
+  ignorable?: Color;
+  not_buildable?: Color;
+};
+export type BuildPreviewTints = {
+  entity?: BuildPreviewTintSet;
+  entity_chart?: BuildPreviewTintSet;
+  tile?: BuildPreviewTintSet;
+  tile_chart?: BuildPreviewTintSet;
+};
 export type BulkInserterCapacityBonusModifier = SimpleModifier & {
   infer_icon?: boolean;
   type: 'bulk-inserter-capacity-bonus';
   use_icon_overlay_constant?: boolean;
 };
 export type BurnerEnergySource = BaseEnergySource & {
+  auto_refuel?: boolean;
   burner_usage?: BurnerUsageID;
   burnt_inventory_size?: ItemStackIndex;
   effectivity?: double;
   fuel_categories?: FuelCategoryID[];
   fuel_inventory_size: ItemStackIndex;
+  hide_from_stats?: boolean;
   initial_fuel?: ItemID;
   initial_fuel_percent?: double;
   light_flicker?: LightFlickeringDefinition;
@@ -5140,27 +5387,17 @@ export type CargoBayConnectableGraphicsSet = {
   animation?: Animation;
   animation_render_layer?: RenderLayer;
   connections?: CargoBayConnections;
-  picture?: LayeredSprite;
+  picture?: LayeredSprite4Way;
   water_reflection?: WaterReflectionDefinition;
 };
 export type CargoBayConnections = {
-  bottom_left_inner_corner?: LayeredSpriteVariations;
-  bottom_left_outer_corner?: LayeredSpriteVariations;
-  bottom_right_inner_corner?: LayeredSpriteVariations;
-  bottom_right_outer_corner?: LayeredSpriteVariations;
-  bottom_wall?: LayeredSpriteVariations;
   bridge_crossing?: LayeredSpriteVariations;
   bridge_horizontal_narrow?: LayeredSpriteVariations;
   bridge_horizontal_wide?: LayeredSpriteVariations;
   bridge_vertical_narrow?: LayeredSpriteVariations;
   bridge_vertical_wide?: LayeredSpriteVariations;
-  left_wall?: LayeredSpriteVariations;
-  right_wall?: LayeredSpriteVariations;
-  top_left_inner_corner?: LayeredSpriteVariations;
-  top_left_outer_corner?: LayeredSpriteVariations;
-  top_right_inner_corner?: LayeredSpriteVariations;
-  top_right_outer_corner?: LayeredSpriteVariations;
-  top_wall?: LayeredSpriteVariations;
+  tileset?: LayeredSpriteVariations[][];
+  tileset_mapping?: Record<uint8, uint8 | uint8[]>;
 };
 export type CargoHatchDefinition = {
   busy_timeout_ticks?: uint32;
@@ -5357,18 +5594,6 @@ export type CircuitConnectorDefinition = {
   points?: WireConnectionPoint;
   sprites?: CircuitConnectorSprites;
 };
-export type CircuitConnectorLayer = {
-  east?: RenderLayer;
-  north?: RenderLayer;
-  south?: RenderLayer;
-  west?: RenderLayer;
-};
-export type CircuitConnectorSecondaryDrawOrder = {
-  east?: int8;
-  north?: int8;
-  south?: int8;
-  west?: int8;
-};
 export type CircuitConnectorSprites = {
   blue_led_light_offset?: Vector;
   connector_main?: Sprite;
@@ -5379,6 +5604,8 @@ export type CircuitConnectorSprites = {
   led_light: LightDefinition;
   led_red: Sprite;
   red_green_led_light_offset?: Vector;
+  render_layer?: RenderLayer;
+  secondary_draw_order?: int8;
   wire_pins?: Sprite;
   wire_pins_shadow?: Sprite;
 };
@@ -5587,9 +5814,6 @@ export type CraftItemTipTrigger = CountBasedTipTrigger & {
 };
 export type CraftingMachineGraphicsSet = WorkingVisualisations & {
   animation_progress?: float;
-  circuit_connector_layer?: RenderLayer | CircuitConnectorLayer;
-  circuit_connector_secondary_draw_order?:
-    int8 | CircuitConnectorSecondaryDrawOrder;
   frozen_patch?: Sprite4Way;
   reset_animation_when_frozen?: boolean;
   water_reflection?: WaterReflectionDefinition;
@@ -5662,9 +5886,11 @@ export type CreateEntityTriggerEffectItem = TriggerEffectItem & {
   offset_deviation?: BoundingBox;
   offsets?: Vector[];
   only_when_visible?: boolean;
+  preserve_ghosts_and_corpses?: boolean;
   protected?: boolean;
+  show_details_in_tooltip?: boolean;
   show_in_tooltip?: boolean;
-  tile_collision_mask?: CollisionMaskConnector;
+  tile_collision_mask?: TileCollisionMaskConnector;
   trigger_created_entity?: boolean;
   type: 'create-entity';
 };
@@ -5706,6 +5932,12 @@ export type CreateParticleTriggerEffectItem = TriggerEffectItem & {
   tile_collision_mask?: CollisionMaskConnector;
   tint?: Color;
   type: 'create-particle';
+};
+export type CreatePollutionTriggerEffectItem = TriggerEffectItem & {
+  amount: double;
+  entity?: EntityID;
+  type: 'create-pollution';
+  use_entity_from_trigger?: boolean;
 };
 export type CreateSmokeTriggerEffectItem = CreateEntityTriggerEffectItem & {
   initial_height?: float;
@@ -5768,6 +6000,7 @@ export type CursorBoxType =
   | 'blueprint-snap-rectangle'
   | 'spidertron-remote-selected'
   | 'spidertron-remote-to-be-selected';
+export type CustomEventID = string;
 export type CustomTooltipField = {
   name: LocalisedString;
   order?: uint8;
@@ -5891,6 +6124,24 @@ export type DropItemTipTrigger = CountBasedTipTrigger & {
   drop_into_entity?: boolean;
   type: 'drop-item';
 };
+export type EditorUtilityConstants = {
+  cliff_editor_remove_cliffs_color: Color;
+  clone_editor_brush_cursor_preview_tint: Color;
+  clone_editor_brush_destination_color: Color;
+  clone_editor_brush_source_color: Color;
+  clone_editor_brush_world_preview_tint: Color;
+  clone_editor_copy_destination_allowed_color: Color;
+  clone_editor_copy_destination_not_allowed_color: Color;
+  clone_editor_copy_source_color: Color;
+  decorative_editor_selection_preview_radius: uint8;
+  decorative_editor_selection_preview_tint: Color;
+  force_editor_select_area_color: Color;
+  script_editor_drag_area_color: Color;
+  script_editor_select_area_color: Color;
+  tile_editor_area_selection_color: Color;
+  tile_editor_selection_preview_radius: uint8;
+  tile_editor_selection_preview_tint: Color;
+};
 export type Effect = {
   consumption?: EffectValue;
   pollution?: EffectValue;
@@ -5898,9 +6149,16 @@ export type Effect = {
   quality?: EffectValue;
   speed?: EffectValue;
 };
+export type EffectArrayTexture = { filename: FileName };
 export type EffectReceiver = {
   base_effect?: Effect;
+  consumption_limits?: EffectValueRange;
+  pollution_limits?: EffectValueRange;
+  productivity_limits?: EffectValueRange;
+  quality_limits?: EffectValueRange;
+  speed_limits?: EffectValueRange;
   uses_beacon_effects?: boolean;
+  uses_local_effects?: boolean;
   uses_module_effects?: boolean;
   uses_surface_effects?: boolean;
 };
@@ -5910,6 +6168,7 @@ export type EffectTypeLimitation =
   | ('speed' | 'productivity' | 'consumption' | 'pollution' | 'quality')
   | ('speed' | 'productivity' | 'consumption' | 'pollution' | 'quality')[];
 export type EffectValue = float;
+export type EffectValueRange = { high?: EffectValue; low?: EffectValue };
 export type EffectVariation = 'lava' | 'wetland-water' | 'oil' | 'water';
 export type ElectricEnergySource = BaseEnergySource & {
   buffer_capacity?: Energy;
@@ -5926,7 +6185,8 @@ export type ElectricUsagePriority =
   | 'secondary-output'
   | 'tertiary'
   | 'solar'
-  | 'lamp';
+  | 'lamp'
+  | 'dynamic';
 export type ElementImageSet =
   | {
       base?: ElementImageSetLayer;
@@ -5998,14 +6258,17 @@ export type EnemyEvolutionSettings = {
   time_factor: double;
 };
 export type EnemyExpansionSettings = {
+  build_base_unit_dispatch_cooldown: uint32;
   building_coefficient: double;
   enabled: boolean;
   enemy_building_influence_radius: uint32;
+  evolution_group_size_factor: double;
   friendly_base_influence_radius: uint32;
   max_colliding_tiles_coefficient: double;
   max_expansion_cooldown: uint32;
   max_expansion_distance: uint32;
   min_expansion_cooldown: uint32;
+  min_expansion_distance: uint32;
   neighbouring_base_chunk_coefficient: double;
   neighbouring_chunk_coefficient: double;
   other_base_coefficient: double;
@@ -6060,6 +6323,7 @@ export type EntityPrototypeFlags = (
   | 'not-on-map'
   | 'not-deconstructable'
   | 'not-blueprintable'
+  | 'always-show'
   | 'hide-alt-info'
   | 'not-flammable'
   | 'no-automated-item-removal'
@@ -6069,8 +6333,11 @@ export type EntityPrototypeFlags = (
   | 'not-upgradable'
   | 'not-in-kill-statistics'
   | 'building-direction-16-way'
+  | 'no-logistic-connection'
   | 'snap-to-rail-support-spot'
   | 'not-in-made-in'
+  | 'not-in-bonus-gui'
+  | 'not-in-mined-by'
 )[];
 export type EntityRendererSearchBoxLimits = {
   bottom: uint8;
@@ -6097,6 +6364,8 @@ export type EntityStatus =
   | 'no-food'
   | 'out-of-logistic-network'
   | 'no-recipe'
+  | 'input-fluid-too-cold'
+  | 'input-fluid-too-hot'
   | 'no-ingredients'
   | 'no-input-fluid'
   | 'no-research-in-progress'
@@ -6132,20 +6401,24 @@ export type EntityStatus =
   | 'on-the-way'
   | 'waiting-in-orbit'
   | 'waiting-for-rocket-to-arrive'
+  | 'waiting-to-clear-drop-slots'
   | 'no-path'
   | 'broken'
   | 'none'
   | 'frozen'
   | 'paused'
   | 'not-connected-to-hub-or-pad'
+  | 'too-far-from-pad-to-unload'
   | 'computing-navigation'
   | 'no-filter'
   | 'waiting-at-stop'
+  | 'waiting-for-upgrade'
   | 'destination-stop-full'
   | 'pipeline-overextended'
   | 'no-spot-seedable-by-inputs'
   | 'waiting-for-plants-to-grow'
-  | 'recipe-not-researched';
+  | 'recipe-not-researched'
+  | 'armed';
 export type EntityTransferTipTrigger = CountBasedTipTrigger & {
   transfer?: 'in' | 'out';
   type: 'entity-transfer';
@@ -6174,6 +6447,7 @@ export type FastReplaceTipTrigger = CountBasedTipTrigger & {
   type: 'fast-replace';
 };
 export type FeatureFlags = {
+  expansion: boolean;
   expansion_shaders: boolean;
   freezing: boolean;
   quality: boolean;
@@ -6198,10 +6472,7 @@ export type FluidBox = {
   draw_only_when_connected?: boolean;
   enable_working_visualisations?: string[];
   filter?: FluidID;
-  hide_connection_info?: boolean;
   max_pipeline_extent?: uint32;
-  maximum_temperature?: float;
-  minimum_temperature?: float;
   mirrored_pipe_picture?: Sprite4Way;
   mirrored_pipe_picture_frozen?: Sprite4Way;
   pipe_connections: PipeConnectionDefinition[];
@@ -6229,10 +6500,15 @@ export type FluidEnergySource = BaseEnergySource & {
   effectivity?: double;
   fluid_box: FluidBox;
   fluid_usage_per_tick?: FluidAmount;
+  hide_from_stats?: boolean;
   light_flicker?: LightFlickeringDefinition;
+  maximum_input_temperature?: float;
   maximum_temperature?: float;
+  minimum_input_temperature?: float;
+  output_fluid_box?: FluidBox;
   scale_fluid_usage?: boolean;
   smoke?: SmokeSource[];
+  spent_fluid?: SpentFluidSpecification;
   type: 'fluid';
 };
 export type FluidFlowDirection = 'input-output' | 'input' | 'output';
@@ -6245,25 +6521,22 @@ export type FluidIngredientPrototype = {
   maximum_temperature?: float;
   minimum_temperature?: float;
   name: FluidID;
+  optional_fluidbox_indexes?: uint32[];
   temperature?: float;
   type: 'fluid';
 };
-export type FluidProductPrototype = {
+export type FluidProductPrototype = ProductPrototypeBase & {
   amount?: FluidAmount;
   amount_max?: FluidAmount;
   amount_min?: FluidAmount;
   fluidbox_index?: uint32;
+  fluidbox_multiplier?: uint8;
   ignored_by_productivity?: FluidAmount;
   ignored_by_stats?: FluidAmount;
   name: FluidID;
-  probability?: double;
-  show_details_in_recipe_tooltip?: boolean;
+  optional_fluidbox_indexes?: uint32[];
   temperature?: float;
   type: 'fluid';
-};
-export type FluidWagonConnectorGraphics = {
-  load_animations: PumpConnectorGraphics;
-  unload_animations: PumpConnectorGraphics;
 };
 export type FogEffectProperties = {
   color1?: Color;
@@ -6362,6 +6635,7 @@ export type GameControllerVibrationData = {
 };
 export type GameViewSettings = {
   default_show_value?: boolean;
+  hide_tall_entities?: boolean;
   show_alert_gui?: boolean;
   show_controller_gui?: boolean;
   show_crafting_queue?: boolean;
@@ -6370,6 +6644,7 @@ export type GameViewSettings = {
   show_hotkey_suggestions?: boolean;
   show_map_view_options?: boolean;
   show_minimap?: boolean;
+  show_pins_gui?: boolean;
   show_quickbar?: boolean;
   show_rail_block_visualisation?: boolean;
   show_research_info?: boolean;
@@ -6384,6 +6659,16 @@ export type GateOverRailBuildTipTrigger = CountBasedTipTrigger & {
 };
 export type GeneratingPowerTipTrigger = CountBasedTipTrigger & {
   type: 'generating-power';
+};
+export type GeneratorPictureSet = {
+  east?: GeneratorPictures;
+  north?: GeneratorPictures;
+  south?: GeneratorPictures;
+  west?: GeneratorPictures;
+};
+export type GeneratorPictures = {
+  animation?: Animation;
+  frozen_patch?: Sprite;
 };
 export type GhostShimmerConfig = {
   blend_mode: int32;
@@ -6488,7 +6773,7 @@ export type GunSpeedModifier = BaseModifier & {
   use_icon_overlay_constant?: boolean;
 };
 export type HeatBuffer = {
-  connections?: HeatConnection[];
+  connections?: HeatConnectionDefinition[];
   default_temperature?: double;
   heat_glow?: Sprite4Way;
   heat_picture?: Sprite4Way;
@@ -6501,12 +6786,12 @@ export type HeatBuffer = {
   pipe_covers?: Sprite4Way;
   specific_heat: Energy;
 };
-export type HeatConnection = {
+export type HeatConnectionDefinition = {
   direction: unknown /* defines.direction */;
   position: MapPosition;
 };
 export type HeatEnergySource = BaseEnergySource & {
-  connections?: HeatConnection[];
+  connections?: HeatConnectionDefinition[];
   default_temperature?: double;
   emissions_per_minute?: Record<AirbornePollutantID, double>;
   heat_glow?: Sprite4Way;
@@ -6588,7 +6873,7 @@ export type InventoryWithCustomStackSizeSpecification = {
   with_bar?: boolean;
 };
 export type InvokeTileEffectTriggerEffectItem = TriggerEffectItem & {
-  tile_collision_mask?: CollisionMaskConnector;
+  tile_collision_mask?: TileCollisionMaskConnector;
   type: 'invoke-tile-trigger';
 };
 export type ItemCountType = uint32;
@@ -6601,9 +6886,15 @@ export type ItemIngredientPrototype = {
   amount: uint16;
   ignored_by_stats?: uint16;
   name: ItemID;
+  quality_change?: int8;
+  quality_max?: QualityID;
+  quality_min?: QualityID;
+  spoil_weight?: float;
   type: 'item';
 };
-export type ItemProductPrototype = {
+export type ItemProductPrototype = ProductPrototypeBase & {
+  affected_by_quality?: boolean;
+  always_fresh?: boolean;
   amount?: uint16;
   amount_max?: uint16;
   amount_min?: uint16;
@@ -6612,13 +6903,17 @@ export type ItemProductPrototype = {
   ignored_by_stats?: uint16;
   name: ItemID;
   percent_spoiled?: float;
-  probability?: double;
-  show_details_in_recipe_tooltip?: boolean;
+  quality_change?: int8;
+  quality_max?: QualityID;
+  quality_min?: QualityID;
+  reset_freshness_on_craft?: boolean;
   type: 'item';
 };
 export type ItemPrototypeFlags = (
   | 'draw-logistic-overlay'
+  | 'disable-logistic-overlay'
   | 'excluded-from-trash-unrequested'
+  | 'excluded-from-character-lift-weight'
   | 'always-show'
   | 'hide-from-bonus-gui'
   | 'hide-from-fuel-tooltip'
@@ -6629,6 +6924,9 @@ export type ItemPrototypeFlags = (
   | 'spawnable'
   | 'spoil-result'
   | 'ignore-spoil-time-modifier'
+  | 'hide-health-bar-in-world'
+  | 'hide-spoilage-bar-in-world'
+  | 'no-item-on-ground-merging'
 )[];
 export type ItemStackIndex = uint16;
 export type ItemSubGroupID = string;
@@ -6668,6 +6966,14 @@ export type LaboratorySpeedModifier = SimpleModifier & {
 export type LayeredSound = { layers: Sound[] } | Sound;
 export type LayeredSprite = Sprite &
   ({ render_layer: RenderLayer } | LayeredSprite[]);
+export type LayeredSprite4Way =
+  | {
+      east: LayeredSprite;
+      north: LayeredSprite;
+      south: LayeredSprite;
+      west: LayeredSprite;
+    }
+  | LayeredSprite;
 export type LayeredSpriteVariations = LayeredSprite[];
 export type LightDefinition =
   | {
@@ -6813,6 +7119,7 @@ export type LinkedGameControl =
   | 'pick-items'
   | 'drop-cursor'
   | 'show-info'
+  | 'hide-tall-entities'
   | 'shoot-enemy'
   | 'shoot-selected'
   | 'next-weapon'
@@ -6857,6 +7164,7 @@ export type LinkedGameControl =
   | 'cycle-quality-down'
   | 'scroll-tooltip-up'
   | 'scroll-tooltip-down'
+  | 'visualize-entity-fluid-segments'
   | 'craft'
   | 'craft-5'
   | 'craft-all'
@@ -6976,6 +7284,7 @@ export type LinkedGameControl =
   | 'move-blueprint-entities-down'
   | 'move-blueprint-entities-left'
   | 'move-blueprint-entities-right'
+  | 'toggle-blueprint-snap-to-grid'
   | 'play-next-track'
   | 'play-previous-track'
   | 'pause-resume-music'
@@ -6995,12 +7304,8 @@ export type LoaderStructure = {
 };
 export type LocalisedString = string | LocalisedString[];
 export type LogisticFilterIndex = uint16;
-export type LootItem = {
-  count_max?: double;
-  count_min?: double;
-  item: ItemID;
-  probability?: double;
-};
+export type LogisticMode =
+  'active-provider' | 'passive-provider' | 'requester' | 'storage' | 'buffer';
 export type LowPowerTipTrigger = CountBasedTipTrigger & { type: 'low-power' };
 export type MainSound = {
   activity_to_speed_modifiers?: ActivityMatchingModifiers;
@@ -7010,6 +7315,7 @@ export type MainSound = {
   match_progress_to_activity?: boolean;
   match_speed_to_activity?: boolean;
   match_volume_to_activity?: boolean;
+  play_for_directions?: unknown /* defines.direction */[];
   play_for_working_visualisations?: string[];
   probability?: double;
   sound?: Sound;
@@ -7024,24 +7330,6 @@ export type ManualWireDragTipTrigger = CountBasedTipTrigger & {
   target?: EntityID;
   type: 'manual-wire-drag';
   wire_type?: 'red' | 'green' | 'copper';
-};
-export type MapEditorConstants = {
-  cliff_editor_remove_cliffs_color: Color;
-  clone_editor_brush_cursor_preview_tint: Color;
-  clone_editor_brush_destination_color: Color;
-  clone_editor_brush_source_color: Color;
-  clone_editor_brush_world_preview_tint: Color;
-  clone_editor_copy_destination_allowed_color: Color;
-  clone_editor_copy_destination_not_allowed_color: Color;
-  clone_editor_copy_source_color: Color;
-  decorative_editor_selection_preview_radius: uint8;
-  decorative_editor_selection_preview_tint: Color;
-  force_editor_select_area_color: Color;
-  script_editor_drag_area_color: Color;
-  script_editor_select_area_color: Color;
-  tile_editor_area_selection_color: Color;
-  tile_editor_selection_preview_radius: uint8;
-  tile_editor_selection_preview_tint: Color;
 };
 export type MapGenPreset = {
   advanced_settings?: AdvancedMapGenSettings;
@@ -7063,10 +7351,13 @@ export type MapGenPresetEnemyEvolutionSettings = {
   time_factor?: double;
 };
 export type MapGenPresetEnemyExpansionSettings = {
+  build_base_unit_dispatch_cooldown?: uint32;
   enabled?: boolean;
+  evolution_group_size_factor?: double;
   max_expansion_cooldown?: uint32;
   max_expansion_distance?: uint32;
   min_expansion_cooldown?: uint32;
+  min_expansion_distance?: uint32;
   settler_group_max_size?: uint32;
   settler_group_min_size?: uint32;
 };
@@ -7130,6 +7421,10 @@ export type MaterialTextureParameters = {
   y?: SpriteSizeType;
 };
 export type MathExpression = string;
+export type MaxCargoBayUnloadingDistanceModifier = SimpleModifier & {
+  type: 'max-cargo-bay-unloading-distance';
+  use_icon_overlay_constant?: boolean;
+};
 export type MaxFailedAttemptsPerTickPerConstructionQueueModifier =
   SimpleModifier & {
     type: 'max-failed-attempts-per-tick-per-construction-queue';
@@ -7158,7 +7453,7 @@ export type MinableProperties = {
   transfer_entity_health_to_products?: boolean;
 };
 export type MineEntityTechnologyTrigger = {
-  entity: EntityID;
+  entities: EntityID[];
   type: 'mine-entity';
 };
 export type MineItemByRobotTipTrigger = CountBasedTipTrigger & {
@@ -7169,9 +7464,6 @@ export type MinimapStyleSpecification = EmptyWidgetStyleSpecification & {
 };
 export type MiningDrillGraphicsSet = WorkingVisualisations & {
   animation_progress?: float;
-  circuit_connector_layer?: RenderLayer | CircuitConnectorLayer;
-  circuit_connector_secondary_draw_order?:
-    int8 | CircuitConnectorSecondaryDrawOrder;
   drilling_vertical_movement_duration?: uint16;
   frozen_patch?: Sprite4Way;
   reset_animation_when_frozen?: boolean;
@@ -7186,8 +7478,6 @@ export type MiningWithFluidModifier = BoolModifier & {
   type: 'mining-with-fluid';
   use_icon_overlay_constant?: boolean;
 };
-export type Mirroring =
-  'horizontal' | 'vertical' | 'diagonal-pos' | 'diagonal-neg';
 export type ModSetting = { value: int32 | double | boolean | string | Color };
 export type Modifier =
   | InserterStackSizeBonusModifier
@@ -7228,8 +7518,10 @@ export type Modifier =
   | UnlockSpaceLocationModifier
   | UnlockQualityModifier
   | SpacePlatformsModifier
+  | TravelToSpacePlatformsModifier
   | CircuitNetworkModifier
   | CargoLandingPadLimitModifier
+  | MaxCargoBayUnloadingDistanceModifier
   | ChangeRecipeProductivityModifier
   | CliffDeconstructionEnabledModifier
   | MiningWithFluidModifier
@@ -7237,7 +7529,8 @@ export type Modifier =
   | RailPlannerAllowElevatedRailsModifier
   | BeaconDistributionModifier
   | CreateGhostOnEntityDeathModifier
-  | BeltStackSizeBonusModifier;
+  | BeltStackSizeBonusModifier
+  | UnlockLogisticNetworkModifier;
 export type Mods = Record<string, string>;
 export type ModuleCategoryID = string;
 export type ModuleTint =
@@ -7383,11 +7676,14 @@ export type PersistentWorldAmbientSoundsDefinitionCrossfade = Fade & {
   order: ['wind' | 'base_ambience', 'wind' | 'base_ambience'];
 };
 export type PipeConnectionDefinition = {
+  alt_direction?: unknown /* defines.direction */;
+  alt_position?: MapPosition;
   connection_category?: string | string[];
   connection_type?: PipeConnectionType;
   direction?: unknown /* defines.direction */;
   enable_working_visualisations?: string[];
   flow_direction?: FluidFlowDirection;
+  hide_connection_info?: boolean;
   linked_connection_id?: FluidBoxLinkedConnectionID;
   max_distance_tint?: Color;
   max_underground_distance?: uint8;
@@ -7397,41 +7693,41 @@ export type PipeConnectionDefinition = {
 };
 export type PipeConnectionType = 'normal' | 'underground' | 'linked';
 export type PipePictures = {
-  corner_down_left?: Sprite;
+  corner_down_left?: SpriteVariations;
   corner_down_left_disabled_visualization?: Sprite;
-  corner_down_left_frozen?: Sprite;
+  corner_down_left_frozen?: SpriteVariations;
   corner_down_left_visualization?: Sprite;
-  corner_down_right?: Sprite;
+  corner_down_right?: SpriteVariations;
   corner_down_right_disabled_visualization?: Sprite;
-  corner_down_right_frozen?: Sprite;
+  corner_down_right_frozen?: SpriteVariations;
   corner_down_right_visualization?: Sprite;
-  corner_up_left?: Sprite;
+  corner_up_left?: SpriteVariations;
   corner_up_left_disabled_visualization?: Sprite;
-  corner_up_left_frozen?: Sprite;
+  corner_up_left_frozen?: SpriteVariations;
   corner_up_left_visualization?: Sprite;
-  corner_up_right?: Sprite;
+  corner_up_right?: SpriteVariations;
   corner_up_right_disabled_visualization?: Sprite;
-  corner_up_right_frozen?: Sprite;
+  corner_up_right_frozen?: SpriteVariations;
   corner_up_right_visualization?: Sprite;
-  cross?: Sprite;
+  cross?: SpriteVariations;
   cross_disabled_visualization?: Sprite;
-  cross_frozen?: Sprite;
+  cross_frozen?: SpriteVariations;
   cross_visualization?: Sprite;
-  ending_down?: Sprite;
+  ending_down?: SpriteVariations;
   ending_down_disabled_visualization?: Sprite;
-  ending_down_frozen?: Sprite;
+  ending_down_frozen?: SpriteVariations;
   ending_down_visualization?: Sprite;
-  ending_left?: Sprite;
+  ending_left?: SpriteVariations;
   ending_left_disabled_visualization?: Sprite;
-  ending_left_frozen?: Sprite;
+  ending_left_frozen?: SpriteVariations;
   ending_left_visualization?: Sprite;
-  ending_right?: Sprite;
+  ending_right?: SpriteVariations;
   ending_right_disabled_visualization?: Sprite;
-  ending_right_frozen?: Sprite;
+  ending_right_frozen?: SpriteVariations;
   ending_right_visualization?: Sprite;
-  ending_up?: Sprite;
+  ending_up?: SpriteVariations;
   ending_up_disabled_visualization?: Sprite;
-  ending_up_frozen?: Sprite;
+  ending_up_frozen?: SpriteVariations;
   ending_up_visualization?: Sprite;
   fluid_background?: Sprite;
   gas_flow?: Animation;
@@ -7439,41 +7735,41 @@ export type PipePictures = {
   horizontal_window_background?: Sprite;
   low_temperature_flow?: Sprite;
   middle_temperature_flow?: Sprite;
-  straight_horizontal?: Sprite;
+  straight_horizontal?: SpriteVariations;
   straight_horizontal_disabled_visualization?: Sprite;
-  straight_horizontal_frozen?: Sprite;
+  straight_horizontal_frozen?: SpriteVariations;
   straight_horizontal_visualization?: Sprite;
-  straight_horizontal_window?: Sprite;
+  straight_horizontal_window?: SpriteVariations;
   straight_horizontal_window_disabled_visualization?: Sprite;
-  straight_horizontal_window_frozen?: Sprite;
+  straight_horizontal_window_frozen?: SpriteVariations;
   straight_horizontal_window_visualization?: Sprite;
-  straight_vertical?: Sprite;
+  straight_vertical?: SpriteVariations;
   straight_vertical_disabled_visualization?: Sprite;
-  straight_vertical_frozen?: Sprite;
-  straight_vertical_single?: Sprite;
+  straight_vertical_frozen?: SpriteVariations;
+  straight_vertical_single?: SpriteVariations;
   straight_vertical_single_disabled_visualization?: Sprite;
-  straight_vertical_single_frozen?: Sprite;
+  straight_vertical_single_frozen?: SpriteVariations;
   straight_vertical_single_visualization?: Sprite;
   straight_vertical_visualization?: Sprite;
-  straight_vertical_window?: Sprite;
+  straight_vertical_window?: SpriteVariations;
   straight_vertical_window_disabled_visualization?: Sprite;
-  straight_vertical_window_frozen?: Sprite;
+  straight_vertical_window_frozen?: SpriteVariations;
   straight_vertical_window_visualization?: Sprite;
-  t_down?: Sprite;
+  t_down?: SpriteVariations;
   t_down_disabled_visualization?: Sprite;
-  t_down_frozen?: Sprite;
+  t_down_frozen?: SpriteVariations;
   t_down_visualization?: Sprite;
-  t_left?: Sprite;
+  t_left?: SpriteVariations;
   t_left_disabled_visualization?: Sprite;
-  t_left_frozen?: Sprite;
+  t_left_frozen?: SpriteVariations;
   t_left_visualization?: Sprite;
-  t_right?: Sprite;
+  t_right?: SpriteVariations;
   t_right_disabled_visualization?: Sprite;
-  t_right_frozen?: Sprite;
+  t_right_frozen?: SpriteVariations;
   t_right_visualization?: Sprite;
-  t_up?: Sprite;
+  t_up?: SpriteVariations;
   t_up_disabled_visualization?: Sprite;
-  t_up_frozen?: Sprite;
+  t_up_frozen?: SpriteVariations;
   t_up_visualization?: Sprite;
   vertical_window_background?: Sprite;
 };
@@ -7503,6 +7799,60 @@ export type PlanetPrototypeMapGenSettings = {
   moisture_climate_control?: boolean;
   property_expression_names?: Record<string, string | boolean | double>;
   territory_settings?: TerritorySettings;
+};
+export type PlatformBackdrop = {
+  atmosphere_color?: Color;
+  atmosphere_ray_light_color_1?: Color;
+  atmosphere_ray_light_color_2?: Color;
+  atmosphere_thickness?: float;
+  cloud_flow_intensity?: float;
+  cloud_flow_seconds?: float;
+  cloud_normal_intensity?: float;
+  cloud_panning_rate?: float;
+  cloud_vertical_offset?: float;
+  cloudiness?: float;
+  emission_scalar?: float;
+  emission_scales_with_shadow?: boolean;
+  flight_approach_speed?: float;
+  global_cloud?: EffectTexture;
+  global_cloud_flow?: EffectTexture;
+  global_cloud_normal?: EffectTexture;
+  hero_cloud_texture_1?: Animation;
+  hero_cloud_texture_2?: Animation;
+  hero_cloud_texture_3?: Animation;
+  hero_clouds?: PlatformBackdropHeroCloud[];
+  hero_clouds_are_emissive?: boolean;
+  light_color?: Color;
+  light_direction?: Vector3D;
+  light_intensity_contrast?: float;
+  light_radius?: float;
+  parallax_strength?: Vector;
+  planet_axis?: Vector;
+  planet_axis_deviation_amplitude?: Vector;
+  planet_axis_deviation_seconds?: Vector;
+  planet_emission?: EffectTexture;
+  planet_normal?: EffectTexture;
+  planet_reflectivity?: EffectTexture;
+  planet_surface?: EffectTexture;
+  position?: Vector;
+  radius?: float;
+  rotation_seconds?: float;
+  specular_color?: Color;
+  specular_intensity?: float;
+  surface_normal_intensity?: float;
+  surface_vertical_offset?: float;
+};
+export type PlatformBackdropHeroCloud = {
+  position_deviation?: Vector;
+  positions?: Vector[];
+  projection_style?:
+    'none' | 'front-only' | 'front-and-back' | 'front-and-back-inverted';
+  rotate_with_planet?: boolean;
+  rotation_deviation?: float;
+  rotation_speed?: float;
+  size?: Vector;
+  sprite_index?: uint8;
+  starting_frame_offset?: uint16;
 };
 export type PlayFor = 'character_actions' | 'everything';
 export type PlaySoundTriggerEffectItem = TriggerEffectItem & {
@@ -7588,7 +7938,6 @@ export type PollutionSettings = {
   enabled: boolean;
   enemy_attack_pollution_consumption_modifier: double;
   expected_max_per_chunk: double;
-  max_pollution_to_restore_trees: double;
   min_pollution_to_damage_trees: double;
   min_to_diffuse: double;
   min_to_show_per_chunk: double;
@@ -7664,7 +8013,13 @@ export type ProcessionTimeline = {
   special_action_tick?: MapTick;
 };
 export type ProductPrototype = ItemProductPrototype | FluidProductPrototype;
+export type ProductPrototypeBase = {
+  independent_probability?: double;
+  shared_probability?: SharedProbabilityDefinition;
+  show_details_in_recipe_tooltip?: boolean;
+};
 export type ProductionHealthEffect = {
+  damage_type?: DamageTypeID;
   not_producing?: float;
   producing?: float;
 };
@@ -7703,6 +8058,7 @@ export type ProjectileAttackParameters = BaseAttackParameters & {
 };
 export type ProjectileTriggerDelivery = TriggerDeliveryItem & {
   direction_deviation?: float;
+  inherit_speed?: boolean;
   max_range?: double;
   min_range?: double;
   projectile: EntityID;
@@ -7726,18 +8082,30 @@ export type PuddleTileEffectParameters = {
   water_effect?: TileEffectDefinitionID;
   water_effect_parameters?: WaterTileEffectParameters;
 };
-export type PumpConnectorGraphics = {
-  east: PumpConnectorGraphicsAnimation[];
-  north: PumpConnectorGraphicsAnimation[];
-  south: PumpConnectorGraphicsAnimation[];
-  west: PumpConnectorGraphicsAnimation[];
+export type PumpWagonConnectionGraphics = {
+  base?: BasePumpWagonConnectionAnimations;
+  base_animation_finished_at_progress?: double;
+  clamp_animation_starts_at_progress?: double;
+  clamp_y_shift?: float;
+  height_diff_to_wagon?: float;
+  part1_to_2_shift?: Vector;
+  part2_crop_adjustment?: float;
+  part2_shadow_crop_adjustment?: float;
+  part_1?: RotatedSprite;
+  part_1_shadow?: RotatedSprite;
+  part_2?: RotatedSprite;
+  part_2_shadow?: RotatedSprite;
+  resting_position_shift?: PumpWagonConnectionShift4Way;
+  shadow_shift?: Vector;
+  suction_clamp?: Animation;
+  suction_clamp_shadow?: Animation;
+  top_pivot_shift?: PumpWagonConnectionShift4Way;
 };
-export type PumpConnectorGraphicsAnimation = {
-  connector?: Animation;
-  connector_shadow?: Animation;
-  standup_base?: Animation;
-  standup_shadow?: Animation;
-  standup_top?: Animation;
+export type PumpWagonConnectionShift4Way = {
+  east: Vector;
+  north: Vector;
+  south: Vector;
+  west: Vector;
 };
 export type PushBackTriggerEffectItem = TriggerEffectItem & {
   distance: float;
@@ -7754,6 +8122,7 @@ export type RadioButtonStyleSpecification =
   };
 export type RadiusVisualisationSpecification = {
   distance?: double;
+  distance_quality_multiplier?: Record<QualityID, double>;
   draw_in_cursor?: boolean;
   draw_on_selection?: boolean;
   offset?: Vector;
@@ -7857,7 +8226,6 @@ export type RailSignalLights = {
 };
 export type RailSignalPictureSet = {
   circuit_connector?: CircuitConnectorDefinition[];
-  circuit_connector_render_layer?: RenderLayer;
   lights: RailSignalLights;
   rail_piece?: RailSignalStaticSpriteLayer;
   selection_box_shift?: Vector[];
@@ -7967,6 +8335,7 @@ export type RenderLayer =
   | 'elevated-rail-tie'
   | 'elevated-rail-screw'
   | 'elevated-rail-metal'
+  | 'elevated-rail-above-metal'
   | 'elevated-lower-object'
   | 'elevated-object'
   | 'elevated-higher-object'
@@ -8001,6 +8370,12 @@ export type Resistance = {
 };
 export type ResourceCategoryID = string;
 export type RichTextSetting = 'enabled' | 'disabled' | 'highlight';
+export type RobotDoorSpecification = {
+  animation?: Animation;
+  animation_sound?: Sound;
+  location_offset?: Vector;
+  opened_duration?: uint8;
+};
 export type RollingStockRotatedSlopedGraphics = {
   rotated: RotatedSprite;
   slope_angle_between_frames?: double;
@@ -8062,6 +8437,7 @@ export type RotatedSpriteFrame = {
   y?: SpriteSizeType;
 };
 export type ScriptTriggerEffectItem = TriggerEffectItem & {
+  custom_event?: CustomEventID;
   effect_id: string;
   type: 'script';
 };
@@ -8104,10 +8480,13 @@ export type SelectionModeData = {
   chart_color?: Color;
   count_button_color?: Color;
   cursor_box_type: CursorBoxType;
+  draw_selection_counts?: boolean;
   ended_sound?: Sound;
   entity_filter_mode?: 'whitelist' | 'blacklist';
   entity_filters?: EntityID[];
   entity_type_filters?: string[];
+  ignore_cannot_select_entities?: boolean;
+  ignore_cannot_select_tiles?: boolean;
   mode: SelectionModeFlags;
   play_ended_sound_when_nothing_selected?: boolean;
   started_sound?: Sound;
@@ -8209,11 +8588,12 @@ export type SetTileTriggerEffectItem = TriggerEffectItem & {
   apply_on_space_platform?: boolean;
   apply_projection?: boolean;
   radius: float;
-  tile_collision_mask?: CollisionMaskConnector;
+  tile_collision_mask?: TileCollisionMaskConnector;
   tile_name: TileID;
   type: 'set-tile';
 };
 export type Settings = { startup: Record<string, ModSetting> };
+export type SharedProbabilityDefinition = { max: double; min: double };
 export type ShiftAnimationWaypoints = {
   east: Vector[];
   north: Vector[];
@@ -8239,6 +8619,7 @@ export type SignalIDConnector = {
     | SpaceLocationID
     | AsteroidChunkID
     | QualityID;
+  quality?: QualityID;
   type:
     | 'virtual'
     | 'item'
@@ -8363,6 +8744,7 @@ export type Sound =
   | SoundDefinition[];
 export type SoundAccent = {
   frame?: uint16;
+  play_for_directions?: unknown /* defines.direction */[];
   play_for_working_visualisation?: string;
   sound?: Sound;
 };
@@ -8389,7 +8771,8 @@ export type SoundModifierType =
   | 'tips-and-tricks'
   | 'driving'
   | 'elevation'
-  | 'space-platform';
+  | 'space-platform'
+  | 'tall-entities-hidden';
 export type SoundType =
   | 'game-effect'
   | 'gui-effect'
@@ -8460,6 +8843,11 @@ export type SpeechBubbleStyleSpecification = BaseStyleSpecification & {
   label_style?: LabelStyleSpecification;
   pass_through_mouse?: boolean;
   type: 'speech_bubble_style';
+};
+export type SpentFluidSpecification = {
+  amount?: double;
+  name: FluidID;
+  temperature?: float;
 };
 export type SpiderEngineSpecification = {
   legs: SpiderLegSpecification | SpiderLegSpecification[];
@@ -8564,6 +8952,18 @@ export type Sprite4Way =
       west?: Sprite;
     }
   | Sprite;
+export type Sprite8Way = {
+  east?: Sprite;
+  north?: Sprite;
+  north_east?: Sprite;
+  north_west?: Sprite;
+  sheet?: SpriteNWaySheet;
+  sheets?: SpriteNWaySheet[];
+  south?: Sprite;
+  south_east?: Sprite;
+  south_west?: Sprite;
+  west?: Sprite;
+};
 export type SpriteFlags = (
   | 'no-crop'
   | 'not-compressed'
@@ -8588,6 +8988,8 @@ export type SpriteFlags = (
   | 'low-object'
   | 'corpse-decay'
   | 'trilinear-filtering'
+  | 'procession-cover'
+  | 'normal-map'
   | 'group=none'
   | 'group=terrain'
   | 'group=shadow'
@@ -8597,9 +8999,12 @@ export type SpriteFlags = (
   | 'group=gui'
   | 'group=icon'
   | 'group=icon-background'
+  | 'group=procession'
+  | 'group=procession-cover'
   | 'group=effect-texture'
 )[];
 export type SpriteNWaySheet = SpriteParameters & {
+  frame_repeat?: uint32;
   frames?: uint32;
   generate_sdf?: boolean;
 };
@@ -8647,6 +9052,7 @@ export type SpriteSheet = SpriteParameters & {
 export type SpriteSizeType = int16;
 export type SpriteSource = {
   allow_forced_downscale?: boolean;
+  color_channels?: 1 | 2 | 3 | 4;
   filename: FileName;
   height?: SpriteSizeType;
   load_in_minimal_mode?: boolean;
@@ -8680,10 +9086,9 @@ export type StackTransferTipTrigger = CountBasedTipTrigger & {
   type: 'stack-transfer';
 };
 export type StateSteeringSettings = {
-  force_unit_fuzzy_goto_behavior: boolean;
-  radius: double;
-  separation_factor: double;
-  separation_force: double;
+  radius?: double;
+  separation_factor?: double;
+  separation_force?: double;
 };
 export type StatelessVisualisation = {
   acceleration_x?: float;
@@ -8731,8 +9136,9 @@ export type StatusColors = {
   working?: Color;
 };
 export type SteeringSettings = {
-  default: StateSteeringSettings;
-  moving: StateSteeringSettings;
+  force_unit_fuzzy_goto_behavior?: boolean;
+  move?: StateSteeringSettings;
+  stay?: StateSteeringSettings;
 };
 export type StorageTankPictures = {
   flow_sprite?: Sprite;
@@ -8820,6 +9226,7 @@ export type SurfaceRenderParameters = {
   day_night_cycle_color_lookup?: DaytimeColorLookupTable;
   draw_sprite_clouds?: boolean;
   fog?: FogEffectProperties;
+  platform_backdrop?: PlatformBackdrop;
   shadow_opacity?: float;
   space_dust_background?: SpaceDustEffectProperties;
   space_dust_foreground?: SpaceDustEffectProperties;
@@ -8982,6 +9389,7 @@ export type ThrowCapsuleAction = {
   uses_stack?: boolean;
 };
 export type ThrusterGraphicsSet = WorkingVisualisations & {
+  animation_random_start_frame?: boolean;
   flame?: Sprite;
   flame_effect?: EffectTexture;
   flame_effect_height?: float;
@@ -9004,9 +9412,12 @@ export type TileBuildSound = {
 };
 export type TileBuildabilityRule = {
   area: SimpleBoundingBox;
-  colliding_tiles?: CollisionMaskConnector;
+  colliding_tiles?: TileCollisionMaskConnector;
   remove_on_collision?: boolean;
-  required_tiles?: CollisionMaskConnector;
+  required_tiles?: TileCollisionMaskConnector;
+};
+export type TileCollisionMaskConnector = {
+  layers: Record<CollisionLayerID, true>;
 };
 export type TileEffectDefinitionID = string;
 export type TileID = string;
@@ -9402,6 +9813,20 @@ export type TransportBeltConnectorFrame = {
   frame_main_scanner_vertical_y_scale: float;
   frame_shadow: AnimationVariations;
 };
+export type TravelToSpacePlatformsModifier = BoolModifier & {
+  type: 'unlock-travel-to-space-platforms';
+  use_icon_overlay_constant?: boolean;
+};
+export type TreeGrowth = {
+  growth_warp: Sprite;
+  harvest_alpha: Sprite;
+  harvest_warp: Sprite;
+  progress_exponent: float;
+  shadow_alpha: Sprite;
+  shadow_warp: Sprite;
+  trunk_alpha: Sprite;
+  trunk_warp: Sprite;
+};
 export type TreeVariation = {
   branch_generation: CreateParticleTriggerEffectItem;
   branches_when_damaged?: uint8;
@@ -9465,6 +9890,7 @@ export type TriggerEffect =
       | DestroyDecorativesTriggerEffectItem
       | CameraEffectTriggerEffectItem
       | ActivateImpactTriggerEffectItem
+      | CreatePollutionTriggerEffectItem
     )
   | (
       | DamageEntityTriggerEffectItem
@@ -9490,6 +9916,7 @@ export type TriggerEffect =
       | DestroyDecorativesTriggerEffectItem
       | CameraEffectTriggerEffectItem
       | ActivateImpactTriggerEffectItem
+      | CreatePollutionTriggerEffectItem
     )[];
 export type TriggerEffectItem = {
   affects_target?: boolean;
@@ -9622,6 +10049,10 @@ export type UnitGroupSettings = {
 };
 export type UnitSpawnDefinition =
   { spawn_points: SpawnPoint[]; unit: EntityID } | [EntityID, SpawnPoint[]];
+export type UnlockLogisticNetworkModifier = BoolModifier & {
+  type: 'unlock-logistic-network';
+  use_icon_overlay_constant?: boolean;
+};
 export type UnlockQualityModifier = BaseModifier & {
   quality: QualityID;
   type: 'unlock-quality';
@@ -9767,17 +10198,14 @@ export type WaterTileEffectParameters = {
   far_zoom?: float;
   foam_color: Color;
   foam_color_multiplier: float;
+  image_textures?: EffectArrayTexture[];
   lightmap_alpha?: float;
   near_zoom?: float;
+  noise_textures?: EffectTexture[];
   reflection_threshold: float | [float, float];
-  secondary_texture_variations_columns?: uint8;
-  secondary_texture_variations_rows?: uint8;
   shader_variation?: EffectVariation;
   specular_lightness: Color;
   specular_threshold: float | [float, float];
-  texture_variations_columns?: uint8;
-  texture_variations_rows?: uint8;
-  textures: EffectTexture[];
   tick_scale: float;
 };
 export type Weight = double;
@@ -9971,7 +10399,7 @@ export interface RawData {
   >;
   'curved-rail-a': Record<string, CurvedRailAPrototype>;
   'curved-rail-b': Record<string, CurvedRailBPrototype>;
-  'custom-event': Record<string, CustomEventPrototype>;
+  'custom-event': Record<CustomEventID, CustomEventPrototype>;
   'custom-input': Record<string, CustomInputPrototype>;
   'damage-type': Record<DamageTypeID, DamageType>;
   'decider-combinator': Record<string, DeciderCombinatorPrototype>;
@@ -10019,6 +10447,10 @@ export interface RawData {
     DontUseEntityInEnergyProductionAchievementPrototype
   >;
   'editor-controller': Record<string, EditorControllerPrototype>;
+  'electric-energy-interface-equipment': Record<
+    string,
+    ElectricEnergyInterfaceEquipmentPrototype
+  >;
   'electric-energy-interface': Record<string, ElectricEnergyInterfacePrototype>;
   'electric-pole': Record<string, ElectricPolePrototype>;
   'electric-turret': Record<string, ElectricTurretPrototype>;
@@ -10310,6 +10742,7 @@ export const allKeys: (keyof RawData)[] = [
   'dont-use-entity-in-energy-production-achievement',
   'editor-controller',
   'electric-energy-interface',
+  'electric-energy-interface-equipment',
   'electric-pole',
   'electric-turret',
   'elevated-curved-rail-a',

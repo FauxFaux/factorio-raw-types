@@ -71,7 +71,13 @@ async function main() {
   ];
 
   for (const cat of categories) {
-    for (const r of Object.values(data[cat])) {
+    const categoryData = data[cat];
+    if (categoryData == null) {
+      console.warn(`Missing data for category: ${cat}`);
+      continue;
+    }
+
+    for (const r of Object.values(categoryData)) {
       let foundAny = false;
       for (const sub of ['fluid', 'item', 'entity'] as const) {
         // r.icon is the internal filename, not the exported one, maybe we should just be reading those anyway?
